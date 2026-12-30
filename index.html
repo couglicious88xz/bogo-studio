@@ -1,0 +1,2531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOGO Studio — Whatnot Women's Fashion Command Center</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            linen: '#FAF7F2',
+            sand: '#F2ECE2',
+            clay: '#E8DFD3',
+            espresso: '#241D18',
+            taupe: '#6B5E54',
+            terracotta: '#B5634B',
+            'terracotta-dark': '#964E39',
+            blush: '#F4E8E0',
+            sage: '#3D6B59',
+            'sage-soft': '#E9F2EE',
+            ochre: '#A8611B',
+            'ochre-soft': '#FDF2E5',
+            rosewood: '#9A3A3A',
+            'rosewood-soft': '#FBEAEA'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body {
+      background-color: #FAF7F2;
+      color: #241D18;
+      overflow-x: hidden;
+    }
+    .font-display {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+    .card {
+      background: #FFFFFF;
+      border: 1px solid #E8DFD3;
+      border-radius: 1rem;
+      box-shadow: 0 2px 10px rgba(36, 29, 24, 0.035);
+    }
+    .card-soft {
+      background: #F5EFE6;
+      border: 1px solid #E8DFD3;
+      border-radius: 1rem;
+    }
+    input[type="range"] {
+      accent-color: #B5634B;
+    }
+    .tab-btn {
+      transition: all 180ms ease;
+    }
+    .tab-btn.active {
+      background-color: #241D18;
+      color: #FAF7F2;
+      box-shadow: 0 2px 8px rgba(36, 29, 24, 0.16);
+    }
+    .tab-btn:not(.active):hover {
+      background-color: #EFE7DC;
+      color: #241D18;
+    }
+    .copy-btn:active {
+      transform: scale(0.97);
+    }
+    .timer-ring {
+      transition: stroke-dashoffset 250ms linear, stroke 250ms ease;
+    }
+    .fade-in {
+      animation: fadeIn 220ms ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Custom subtle scrollbar for mobile horizontal tab pill strip if ever needed */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    /* Modal backdrop */
+    .modal-backdrop {
+      background: rgba(36, 29, 24, 0.48);
+      backdrop-filter: blur(2px);
+    }
+    /* Mobile touch-friendly inputs */
+    input, select, textarea {
+      font-size: 16px;
+    }
+    @media (min-width: 768px) {
+      input, select, textarea {
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen pb-24 md:pb-12">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-linen/95 backdrop-blur border-b border-clay">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full bg-espresso text-linen flex items-center justify-center shrink-0">
+          <i data-lucide="sparkles" class="w-4 h-4 text-[#E6B89C]"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-display text-2xl leading-none font-bold tracking-tight text-espresso truncate">BOGO Studio</h1>
+          <p class="text-[11px] uppercase tracking-[0.14em] text-taupe font-medium mt-0.5 truncate">Whatnot Boutique Command</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-1.5 bg-sand p-1 rounded-full border border-clay">
+        <button type="button" data-tab="promo" class="tab-btn active px-4 py-2 rounded-full text-sm font-medium flex items-center gap-2 whitespace-nowrap">
+          <i data-lucide="megaphone" class="w-4 h-4"></i>
+          Promo &amp; Hooks
+        </button>
+        <button type="button" data-tab="calc" class="tab-btn px-4 py-2 rounded-full text-sm font-medium text-taupe flex items-center gap-2 whitespace-nowrap">
+          <i data-lucide="calculator" class="w-4 h-4"></i>
+          Margin Calc
+        </button>
+        <button type="button" data-tab="live" class="tab-btn px-4 py-2 rounded-full text-sm font-medium text-taupe flex items-center gap-2 whitespace-nowrap">
+          <i data-lucide="timer" class="w-4 h-4"></i>
+          Checklist &amp; Live
+        </button>
+        <button type="button" data-tab="tracker" class="tab-btn px-4 py-2 rounded-full text-sm font-medium text-taupe flex items-center gap-2 whitespace-nowrap">
+          <i data-lucide="line-chart" class="w-4 h-4"></i>
+          Show Tracker
+        </button>
+      </nav>
+
+      <!-- Status & Cloud Account Pill -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button type="button" id="cloud-auth-btn" class="px-3 py-1.5 rounded-full bg-white border border-clay hover:border-espresso text-espresso text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap" title="Cloud Sync &amp; Account">
+          <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-taupe/50 shrink-0"></span>
+          <span id="cloud-status-text" class="hidden sm:inline">Local Only</span>
+          <i data-lucide="cloud" class="w-3.5 h-3.5 sm:hidden"></i>
+        </button>
+        <button type="button" id="quick-go-live-btn" class="px-3 py-1.5 rounded-full bg-terracotta hover:bg-terracotta-dark text-white text-xs font-semibold flex items-center gap-1.5 transition whitespace-nowrap">
+          <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+          <span>Live Timer</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7">
+
+    <!-- ==================== TAB 1: PROMO & HOOK GENERATOR ==================== -->
+    <section id="panel-promo" class="tab-panel fade-in space-y-6">
+      <!-- Intro row -->
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-[0.14em] text-terracotta font-semibold">Traffic &amp; Conversion Copy</p>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-espresso mt-0.5">Show Promo &amp; Hook Generator</h2>
+          <p class="text-sm text-taupe mt-1">Tailor your offer, category, and vibe to generate ready-to-paste Whatnot titles, chat pins, social captions, and live hooks.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="shuffle-promo-btn" class="px-3.5 py-2 rounded-full bg-white border border-clay hover:border-espresso text-espresso text-sm font-medium flex items-center gap-2 transition">
+            <i data-lucide="shuffle" class="w-4 h-4"></i>
+            Fresh Variation
+          </button>
+          <button type="button" id="copy-all-promo-btn" class="px-4 py-2 rounded-full bg-espresso hover:bg-[#3A2F27] text-linen text-sm font-medium flex items-center gap-2 transition">
+            <i data-lucide="copy" class="w-4 h-4"></i>
+            Copy Full Pack
+          </button>
+        </div>
+      </div>
+
+      <!-- Controls Card -->
+      <div class="card p-5 sm:p-6">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <label for="promo-offer" class="block text-xs font-semibold uppercase tracking-wider text-taupe mb-1.5">BOGO Structure</label>
+            <select id="promo-offer" class="w-full rounded-xl border border-clay bg-linen px-3.5 py-2.5 text-espresso font-medium focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta">
+              <option value="bogo-free">BOGO Free (Buy 1, Get 1 Free)</option>
+              <option value="bogo-50">BOGO 50% Off</option>
+              <option value="b2g1">Buy 2, Get 1 Free</option>
+              <option value="mystery-bundle">Mystery Size Bundle (3-Piece)</option>
+            </select>
+          </div>
+          <div>
+            <label for="promo-theme" class="block text-xs font-semibold uppercase tracking-wider text-taupe mb-1.5">Show Theme / Vibe</label>
+            <select id="promo-theme" class="w-full rounded-xl border border-clay bg-linen px-3.5 py-2.5 text-espresso font-medium focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta">
+              <option value="fast-drop">Fast-Drop Flash Sale</option>
+              <option value="boutique-restock">New Boutique Restock</option>
+              <option value="weekend-cleanout">Weekend Closet Cleanout</option>
+              <option value="evening-haul">Girls' Night Evening Haul</option>
+              <option value="clearance-steals">Last-Call Clearance Steals</option>
+            </select>
+          </div>
+          <div>
+            <label for="promo-category" class="block text-xs font-semibold uppercase tracking-wider text-taupe mb-1.5">Featured Category</label>
+            <select id="promo-category" class="w-full rounded-xl border border-clay bg-linen px-3.5 py-2.5 text-espresso font-medium focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta">
+              <option value="Tops &amp; Blouses">Tops &amp; Blouses</option>
+              <option value="Dresses &amp; Jumpsuits">Dresses &amp; Jumpsuits</option>
+              <option value="Active &amp; Loungewear">Active &amp; Loungewear</option>
+              <option value="Denim &amp; Bottoms">Denim &amp; Bottoms</option>
+              <option value="Sweaters &amp; Layers">Sweaters &amp; Layers</option>
+              <option value="Boutique Mix">Boutique Mix</option>
+            </select>
+          </div>
+          <div>
+            <label for="promo-sizes" class="block text-xs font-semibold uppercase tracking-wider text-taupe mb-1.5">Size Run Focus</label>
+            <select id="promo-sizes" class="w-full rounded-xl border border-clay bg-linen px-3.5 py-2.5 text-espresso font-medium focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta">
+              <option value="XS–3X">All Sizes (XS–3X)</option>
+              <option value="XS–XL">Straight Sizes (XS–XL)</option>
+              <option value="1X–3X">Curvy &amp; Plus (1X–3X)</option>
+              <option value="S–L">Core Sizing (S–L)</option>
+            </select>
+          </div>
+          <div>
+            <label for="promo-time" class="block text-xs font-semibold uppercase tracking-wider text-taupe mb-1.5">Show Day &amp; Time</label>
+            <input id="promo-time" type="text" value="Tonight at 7 PM PT" placeholder="e.g. Thu 7 PM PT" class="w-full rounded-xl border border-clay bg-linen px-3.5 py-2.5 text-espresso font-medium focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta" />
+          </div>
+          <div>
+            <label for="promo-start" class="block text-xs font-semibold uppercase tracking-wider text-taupe mb-1.5">Starting Price / Perks</label>
+            <input id="promo-start" type="text" value="$12 starts • $5 giveaways" placeholder="e.g. $10 starts" class="w-full rounded-xl border border-clay bg-linen px-3.5 py-2.5 text-espresso font-medium focus:outline-none focus:ring-2 focus:ring-terracotta/40 focus:border-terracotta" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Generated Copy Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Show Titles -->
+        <div class="card p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-semibold text-espresso flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-blush text-terracotta flex items-center justify-center">
+                <i data-lucide="type" class="w-4 h-4"></i>
+              </span>
+              Whatnot Show Titles
+            </h3>
+            <span class="text-xs text-taupe font-medium">Optimized for bookmarks</span>
+          </div>
+          <div id="promo-titles-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Pinned Chat Reminders -->
+        <div class="card p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-semibold text-espresso flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-sage-soft text-sage flex items-center justify-center">
+                <i data-lucide="pin" class="w-4 h-4"></i>
+              </span>
+              Pinned Chat Reminders
+            </h3>
+            <span class="text-xs text-taupe font-medium">Drop in live chat</span>
+          </div>
+          <div id="promo-pins-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- TikTok / IG Reels Captions -->
+        <div class="card p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-semibold text-espresso flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-ochre-soft text-ochre flex items-center justify-center">
+                <i data-lucide="smartphone" class="w-4 h-4"></i>
+              </span>
+              TikTok &amp; Instagram Reels Captions
+            </h3>
+            <span class="text-xs text-taupe font-medium">24h / 2h pre-show</span>
+          </div>
+          <div id="promo-captions-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Urgency & Bookmark Hooks -->
+        <div class="card p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-semibold text-espresso flex items-center gap-2">
+              <span class="w-7 h-7 rounded-lg bg-rosewood-soft text-rosewood flex items-center justify-center">
+                <i data-lucide="zap" class="w-4 h-4"></i>
+              </span>
+              Spoken Urgency &amp; Bookmark Hooks
+            </h3>
+            <span class="text-xs text-taupe font-medium">Keep viewers bidding</span>
+          </div>
+          <div id="promo-hooks-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: BOGO DEAL & MARGIN CALCULATOR ==================== -->
+    <section id="panel-calc" class="tab-panel hidden fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-[0.14em] text-terracotta font-semibold">Profitability &amp; Pricing</p>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-espresso mt-0.5">BOGO Deal &amp; Margin Calculator</h2>
+          <p class="text-sm text-taupe mt-1">Models Whatnot's US Fashion fee structure: tiered commission on item price only, plus processing on total order value (item + buyer shipping + tax).</p>
+        </div>
+        <button type="button" id="reset-calc-btn" class="self-start sm:self-auto px-3.5 py-2 rounded-full bg-white border border-clay hover:border-espresso text-sm font-medium text-espresso flex items-center gap-2 transition">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          Reset Defaults
+        </button>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="card p-4">
+          <p class="text-xs font-semibold uppercase tracking-wider text-taupe">Net Profit / Order</p>
+          <p id="kpi-net-profit" class="text-2xl sm:text-3xl font-bold text-espresso mt-1">$0.00</p>
+          <span id="kpi-margin-badge" class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold mt-1.5 bg-sage-soft text-sage">0.0% margin</span>
+        </div>
+        <div class="card p-4">
+          <p class="text-xs font-semibold uppercase tracking-wider text-taupe">Buyer Pays (Items)</p>
+          <p id="kpi-bundle-price" class="text-2xl sm:text-3xl font-bold text-espresso mt-1">$0.00</p>
+          <p id="kpi-eff-price" class="text-xs text-taupe mt-1.5">$0.00 / piece avg</p>
+        </div>
+        <div class="card p-4">
+          <p class="text-xs font-semibold uppercase tracking-wider text-taupe">Breakeven Volume</p>
+          <p id="kpi-breakeven" class="text-2xl sm:text-3xl font-bold text-espresso mt-1">0 orders</p>
+          <p id="kpi-breakeven-sub" class="text-xs text-taupe mt-1.5">To cover fixed show costs</p>
+        </div>
+        <div class="card p-4">
+          <p class="text-xs font-semibold uppercase tracking-wider text-taupe">Target Show Revenue</p>
+          <p id="kpi-target-rev" class="text-2xl sm:text-3xl font-bold text-espresso mt-1">$0</p>
+          <p id="kpi-target-orders" class="text-xs text-taupe mt-1.5">0 orders to hit goal</p>
+        </div>
+      </div>
+
+      <!-- Calculator Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left Inputs -->
+        <div class="lg:col-span-5 card p-5 sm:p-6 space-y-5">
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-taupe mb-2">Active BOGO Structure</label>
+            <div class="grid grid-cols-3 gap-2" id="calc-deal-toggle">
+              <button type="button" data-deal="bogo-free" class="calc-deal-btn py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition border-espresso bg-espresso text-linen">BOGO Free</button>
+              <button type="button" data-deal="bogo-50" class="calc-deal-btn py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition border-clay bg-linen text-espresso hover:border-espresso">BOGO 50%</button>
+              <button type="button" data-deal="b2g1" class="calc-deal-btn py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition border-clay bg-linen text-espresso hover:border-espresso">Buy 2 Get 1</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3.5">
+            <div>
+              <label for="calc-cogs" class="block text-xs font-semibold text-taupe mb-1">Avg Item Cost ($)</label>
+              <input id="calc-cogs" type="number" min="0" step="0.5" value="6.50" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 font-semibold text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40" />
+            </div>
+            <div>
+              <label for="calc-price" class="block text-xs font-semibold text-taupe mb-1">Single Sale Price ($)</label>
+              <input id="calc-price" type="number" min="1" step="1" value="28.00" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 font-semibold text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40" />
+            </div>
+          </div>
+
+          <div>
+            <label for="calc-tier" class="block text-xs font-semibold text-taupe mb-1">Whatnot Fashion Commission Tier (4-wk sales)</label>
+            <select id="calc-tier" class="w-full rounded-xl border border-clay bg-linen px-3 py-2.5 font-medium text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40">
+              <option value="8.0">Standard ($0–$14,999) — 8.0%</option>
+              <option value="7.0">Tier 1 ($15K–$34,999) — 7.0%</option>
+              <option value="6.5">Tier 2 ($35K–$49,999) — 6.5%</option>
+              <option value="5.5">Tier 3 ($50K–$99,999) — 5.5%</option>
+              <option value="5.0">Tier 4 ($100K–$249,999) — 5.0%</option>
+              <option value="4.5">Tier 5/6 ($250K+) — 4.5%</option>
+              <option value="custom">Custom Commission Rate...</option>
+            </select>
+            <div id="custom-comm-wrap" class="hidden mt-2">
+              <label for="calc-custom-comm" class="block text-xs font-medium text-taupe mb-1">Custom Commission (%)</label>
+              <input id="calc-custom-comm" type="number" min="0" max="25" step="0.25" value="8.0" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 font-semibold text-espresso" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3.5">
+            <div>
+              <label for="calc-proc-pct" class="block text-xs font-semibold text-taupe mb-1">Processing Fee (%)</label>
+              <input id="calc-proc-pct" type="number" min="0" max="10" step="0.1" value="2.9" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 font-semibold text-espresso" />
+            </div>
+            <div>
+              <label for="calc-proc-flat" class="block text-xs font-semibold text-taupe mb-1">Flat Fee / Order ($)</label>
+              <input id="calc-proc-flat" type="number" min="0" max="5" step="0.05" value="0.30" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 font-semibold text-espresso" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3.5">
+            <div>
+              <label for="calc-buyer-ship" class="block text-xs font-semibold text-taupe mb-1">Buyer-Paid Ship ($)</label>
+              <input id="calc-buyer-ship" type="number" min="0" step="0.25" value="8.00" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 font-semibold text-espresso" />
+            </div>
+            <div>
+              <label for="calc-tax-pct" class="block text-xs font-semibold text-taupe mb-1">Est. Sales Tax (%)</label>
+              <input id="calc-tax-pct" type="number" min="0" max="15" step="0.25" value="8.0" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 font-semibold text-espresso" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3.5">
+            <div>
+              <label for="calc-ship-subsidy" class="block text-xs font-semibold text-taupe mb-1">Seller Ship Subsidy ($)</label>
+              <input id="calc-ship-subsidy" type="number" min="0" step="0.25" value="0.00" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 font-semibold text-espresso" />
+            </div>
+            <div>
+              <label for="calc-supply" class="block text-xs font-semibold text-taupe mb-1">Mailer / Supply ($)</label>
+              <input id="calc-supply" type="number" min="0" step="0.10" value="0.65" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 font-semibold text-espresso" />
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-clay grid grid-cols-2 gap-3.5">
+            <div>
+              <label for="calc-fixed" class="block text-xs font-semibold text-taupe mb-1">Fixed Show Costs ($)</label>
+              <input id="calc-fixed" type="number" min="0" step="5" value="65" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 font-semibold text-espresso" />
+              <p class="text-[11px] text-taupe mt-0.5">Giveaways, promo, etc.</p>
+            </div>
+            <div>
+              <label for="calc-goal" class="block text-xs font-semibold text-taupe mb-1">Profit Goal / Show ($)</label>
+              <input id="calc-goal" type="number" min="0" step="25" value="400" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 font-semibold text-espresso" />
+              <p class="text-[11px] text-taupe mt-0.5">Net take-home target</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Breakdown & Comparison -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Tip Callout -->
+          <div id="calc-tip-box" class="rounded-2xl px-4 py-3.5 border flex items-start gap-3 bg-sage-soft border-[#C8DED4] text-espresso">
+            <i data-lucide="lightbulb" class="w-5 h-5 text-sage shrink-0 mt-0.5"></i>
+            <p id="calc-tip-text" class="text-sm leading-relaxed"></p>
+          </div>
+
+          <!-- Per-Order Line Item Breakdown -->
+          <div class="card p-5">
+            <h3 class="font-semibold text-espresso mb-3 flex items-center justify-between">
+              <span>Per-Order Breakdown</span>
+              <span id="breakdown-deal-label" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-sand text-espresso">BOGO Free (2 items)</span>
+            </h3>
+            <div class="space-y-2 text-sm" id="calc-breakdown-rows"></div>
+          </div>
+
+          <!-- Comparison Table -->
+          <div class="card p-5">
+            <h3 class="font-semibold text-espresso mb-3">Compare All 3 BOGO Structures</h3>
+            <div class="overflow-x-auto">
+              <table class="w-full text-sm text-left">
+                <thead>
+                  <tr class="border-b border-clay text-xs uppercase tracking-wider text-taupe">
+                    <th class="py-2 pr-3 font-semibold">Deal</th>
+                    <th class="py-2 px-2 font-semibold text-right">Order Rev</th>
+                    <th class="py-2 px-2 font-semibold text-right">Fees</th>
+                    <th class="py-2 px-2 font-semibold text-right">Net / Order</th>
+                    <th class="py-2 pl-2 font-semibold text-right">Margin</th>
+                  </tr>
+                </thead>
+                <tbody id="calc-compare-body" class="divide-y divide-clay/60"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Chart -->
+          <div class="card p-5">
+            <h3 class="font-semibold text-espresso mb-3">Net Profit per Order vs. Total Costs</h3>
+            <div class="relative h-64">
+              <canvas id="calc-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CHECKLIST & LIVE RUN-OF-SHOW ==================== -->
+    <section id="panel-live" class="tab-panel hidden fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-[0.14em] text-terracotta font-semibold">Show Prep &amp; Pacing</p>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-espresso mt-0.5">Pre-Show Checklist &amp; Live Run-of-Show</h2>
+          <p class="text-sm text-taupe mt-1">Drive bookmarks before you hit Go Live, then keep auction energy high with a hands-free pace timer and shoutout scripts.</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left: Live-Show Pace Timer -->
+        <div class="lg:col-span-5 space-y-5">
+          <div class="card p-5 sm:p-6">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="font-semibold text-espresso text-lg">Live-Show Pace Timer</h3>
+                <p class="text-xs text-taupe">Tap Next Item to track auction rhythm</p>
+              </div>
+              <button type="button" id="timer-sound-btn" class="px-2.5 py-1.5 rounded-full border border-clay bg-linen text-xs font-medium text-espresso flex items-center gap-1.5 hover:border-espresso transition">
+                <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                <span id="timer-sound-label">Chime On</span>
+              </button>
+            </div>
+
+            <!-- Preset Buttons -->
+            <div class="grid grid-cols-3 gap-2 mb-5">
+              <button type="button" data-sec="30" class="preset-btn py-2 px-2 rounded-xl border border-espresso bg-espresso text-linen text-xs font-semibold transition">30s Fast</button>
+              <button type="button" data-sec="45" class="preset-btn py-2 px-2 rounded-xl border border-clay bg-linen text-espresso text-xs font-semibold hover:border-espresso transition">45s Std</button>
+              <button type="button" data-sec="60" class="preset-btn py-2 px-2 rounded-xl border border-clay bg-linen text-espresso text-xs font-semibold hover:border-espresso transition">60s Feature</button>
+              <button type="button" data-sec="120" class="preset-btn py-2 px-2 rounded-xl border border-clay bg-linen text-espresso text-xs font-semibold hover:border-espresso transition">2m Try-On</button>
+              <button type="button" data-sec="300" class="preset-btn py-2 px-2 rounded-xl border border-clay bg-linen text-espresso text-xs font-semibold hover:border-espresso transition">5m Giveaway</button>
+              <button type="button" id="custom-timer-btn" class="py-2 px-2 rounded-xl border border-clay bg-linen text-espresso text-xs font-semibold hover:border-espresso transition">Custom</button>
+            </div>
+
+            <div id="custom-timer-row" class="hidden mb-4 flex items-center gap-2">
+              <input id="custom-timer-input" type="number" min="10" max="1800" value="90" class="flex-1 rounded-xl border border-clay bg-linen px-3 py-2 text-sm font-semibold text-espresso" />
+              <span class="text-xs text-taupe font-medium">sec</span>
+              <button type="button" id="apply-custom-timer-btn" class="px-3 py-2 rounded-xl bg-espresso text-linen text-xs font-semibold">Set</button>
+            </div>
+
+            <!-- Circular Display -->
+            <div class="flex justify-center my-3">
+              <div class="relative w-48 h-48 flex items-center justify-center">
+                <svg class="w-48 h-48 -rotate-90" viewBox="0 0 180 180">
+                  <circle cx="90" cy="90" r="80" fill="none" stroke="#EFE7DC" stroke-width="10"></circle>
+                  <circle id="timer-progress" class="timer-ring" cx="90" cy="90" r="80" fill="none" stroke="#B5634B" stroke-width="10" stroke-linecap="round" stroke-dasharray="502.65" stroke-dashoffset="0"></circle>
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                  <span id="timer-display" class="text-5xl font-bold tracking-tight text-espresso tabular-nums">0:30</span>
+                  <span id="timer-status" class="text-[11px] uppercase tracking-widest text-taupe font-semibold mt-1">Ready</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Timer Action Buttons -->
+            <div class="grid grid-cols-3 gap-2 mt-4">
+              <button type="button" id="timer-toggle-btn" class="col-span-2 py-3 rounded-xl bg-terracotta hover:bg-terracotta-dark text-white font-semibold text-sm flex items-center justify-center gap-2 transition">
+                <i data-lucide="play" class="w-4 h-4"></i>
+                <span id="timer-toggle-label">Start Timer</span>
+              </button>
+              <button type="button" id="timer-plus-btn" class="py-3 rounded-xl bg-sand hover:bg-clay text-espresso font-semibold text-sm transition">+15s</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-2">
+              <button type="button" id="timer-next-item-btn" class="py-2.5 rounded-xl bg-espresso hover:bg-[#3A2F27] text-linen font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
+                Next Item (+1)
+              </button>
+              <button type="button" id="timer-reset-btn" class="py-2.5 rounded-xl border border-clay hover:border-espresso text-espresso font-semibold text-xs flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                Reset Item
+              </button>
+            </div>
+
+            <!-- Session Rhythm Metrics -->
+            <div class="mt-5 pt-4 border-t border-clay grid grid-cols-3 gap-2 text-center">
+              <div class="bg-linen rounded-xl py-2.5 px-2">
+                <p class="text-[10px] uppercase tracking-wider text-taupe font-semibold">Items Ran</p>
+                <p id="session-items" class="text-lg font-bold text-espresso mt-0.5 tabular-nums">0</p>
+              </div>
+              <div class="bg-linen rounded-xl py-2.5 px-2">
+                <p class="text-[10px] uppercase tracking-wider text-taupe font-semibold">Live Time</p>
+                <p id="session-elapsed" class="text-lg font-bold text-espresso mt-0.5 tabular-nums">0:00</p>
+              </div>
+              <div class="bg-linen rounded-xl py-2.5 px-2">
+                <p class="text-[10px] uppercase tracking-wider text-taupe font-semibold">Avg / Item</p>
+                <p id="session-avg" class="text-lg font-bold text-espresso mt-0.5 tabular-nums">—</p>
+              </div>
+            </div>
+            <button type="button" id="session-reset-btn" class="w-full mt-2.5 text-xs text-taupe hover:text-espresso underline underline-offset-2">Reset Live Session Counters</button>
+          </div>
+
+          <!-- Giveaway Cadence Planner -->
+          <div class="card p-5">
+            <h3 class="font-semibold text-espresso mb-3 flex items-center gap-2">
+              <i data-lucide="gift" class="w-4 h-4 text-terracotta"></i>
+              Giveaway Cadence Planner
+            </h3>
+            <div class="grid grid-cols-2 gap-3 mb-3">
+              <div>
+                <label for="give-duration" class="block text-xs font-medium text-taupe mb-1">Show Length</label>
+                <select id="give-duration" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 text-sm font-medium text-espresso">
+                  <option value="60">60 minutes</option>
+                  <option value="90" selected>90 minutes</option>
+                  <option value="120">120 minutes</option>
+                </select>
+              </div>
+              <div>
+                <label for="give-interval" class="block text-xs font-medium text-taupe mb-1">Run Every</label>
+                <select id="give-interval" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 text-sm font-medium text-espresso">
+                  <option value="15">15 minutes</option>
+                  <option value="20" selected>20 minutes</option>
+                  <option value="30">30 minutes</option>
+                </select>
+              </div>
+            </div>
+            <div id="giveaway-slots" class="bg-sand rounded-xl p-3 text-xs text-espresso space-y-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Right: Pre-Show Traffic Checklist & Scripts -->
+        <div class="lg:col-span-7 space-y-5">
+          <!-- Checklist -->
+          <div class="card p-5 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div>
+                <h3 class="font-semibold text-espresso text-lg">Pre-Show Traffic Checklist</h3>
+                <p id="checklist-summary" class="text-xs text-taupe">0 of 0 completed</p>
+              </div>
+              <button type="button" id="reset-checklist-btn" class="px-3 py-1.5 rounded-full border border-clay hover:border-espresso text-xs font-medium text-espresso transition">Reset Checks</button>
+            </div>
+
+            <!-- Progress bar -->
+            <div class="w-full h-2.5 bg-sand rounded-full overflow-hidden mb-5">
+              <div id="checklist-bar" class="h-full bg-sage rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+
+            <!-- Grouped Tasks -->
+            <div id="checklist-container" class="space-y-4"></div>
+
+            <!-- Add Custom Task -->
+            <form id="add-task-form" class="mt-5 pt-4 border-t border-clay flex flex-col sm:flex-row gap-2">
+              <select id="new-task-group" class="rounded-xl border border-clay bg-linen px-3 py-2 text-xs font-medium text-espresso">
+                <option value="Prep &amp; Assets">Prep &amp; Assets</option>
+                <option value="24 Hours Before">24 Hours Before</option>
+                <option value="2 Hours Before">2 Hours Before</option>
+                <option value="15 Minutes Before">15 Minutes Before</option>
+              </select>
+              <input id="new-task-text" type="text" placeholder="Add your own pre-show step..." class="flex-1 rounded-xl border border-clay bg-linen px-3.5 py-2 text-sm text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-espresso hover:bg-[#3A2F27] text-linen text-xs font-semibold shrink-0 transition">Add Step</button>
+            </form>
+          </div>
+
+          <!-- Quick-Shoutout Scripts -->
+          <div class="card p-5">
+            <h3 class="font-semibold text-espresso mb-3 flex items-center gap-2">
+              <i data-lucide="message-square-quote" class="w-4 h-4 text-terracotta"></i>
+              Quick-Shoutout Live Scripts
+            </h3>
+            <div id="shoutout-scripts-list" class="space-y-2.5"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: SHOW TRACKER & INSIGHTS ==================== -->
+    <section id="panel-tracker" class="tab-panel hidden fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div>
+          <p id="tracker-storage-label" class="text-xs uppercase tracking-[0.14em] text-terracotta font-semibold">Local Only • Sign In to Cloud Sync</p>
+          <h2 class="font-display text-3xl sm:text-4xl font-bold text-espresso mt-0.5">Show Performance &amp; Repeat-Buyer Tracker</h2>
+          <p class="text-sm text-taupe mt-1">Log your streams to see which time slots, sizes, and BOGO structures drive the strongest revenue and repeat orders.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="add-show-btn" class="px-4 py-2 rounded-full bg-terracotta hover:bg-terracotta-dark text-white text-sm font-semibold flex items-center gap-1.5 transition">
+            <i data-lucide="plus" class="w-4 h-4"></i>
+            Log Show
+          </button>
+          <button type="button" id="export-csv-btn" class="px-3.5 py-2 rounded-full bg-white border border-clay hover:border-espresso text-espresso text-sm font-medium flex items-center gap-1.5 transition">
+            <i data-lucide="download" class="w-4 h-4"></i>
+            CSV
+          </button>
+        </div>
+      </div>
+
+      <!-- Cloud Sync Status Strip -->
+      <div id="cloud-sync-bar" class="rounded-2xl bg-white border border-clay px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="tracker-cloud-icon" class="w-7 h-7 rounded-full bg-sand text-taupe flex items-center justify-center shrink-0">
+            <i data-lucide="cloud-off" class="w-3.5 h-3.5"></i>
+          </span>
+          <div class="min-w-0">
+            <p id="tracker-cloud-headline" class="font-semibold text-espresso truncate">Offline / Local Only Mode</p>
+            <p id="tracker-cloud-sub" class="text-taupe truncate">Sign in with Supabase to sync your shows across devices.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="tracker-sync-now-btn" class="hidden px-3 py-1.5 rounded-full border border-clay bg-linen hover:border-espresso text-espresso font-semibold flex items-center gap-1 transition">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
+            Sync
+          </button>
+          <button type="button" id="tracker-account-btn" class="px-3.5 py-1.5 rounded-full bg-espresso hover:bg-[#3A2F27] text-linen font-semibold transition">Sign In / Sync</button>
+        </div>
+      </div>
+
+      <!-- One-Time Cloud Onboarding Banner (shown when signed in with 0 cloud rows) -->
+      <div id="cloud-empty-banner" class="hidden rounded-2xl bg-sage-soft border border-[#C8DED4] px-4 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-start gap-2.5">
+          <i data-lucide="sparkles" class="w-4 h-4 text-sage shrink-0 mt-0.5"></i>
+          <div class="text-xs text-espresso leading-relaxed">
+            <p class="font-semibold">Your cloud tracker is ready!</p>
+            <p class="text-taupe mt-0.5">Import sample boutique shows to preview insights right away, or upload your existing local shows to Supabase.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" id="import-sample-cloud-btn" class="px-3 py-1.5 rounded-full bg-sage text-white text-xs font-semibold hover:opacity-90 transition">Import Sample Shows</button>
+          <button type="button" id="upload-local-cloud-btn" class="hidden px-3 py-1.5 rounded-full bg-white border border-sage text-sage text-xs font-semibold hover:bg-linen transition">Upload Local Shows</button>
+        </div>
+      </div>
+
+      <!-- Sample data indicator banner -->
+      <div id="sample-data-banner" class="hidden rounded-2xl bg-blush border border-[#E5CFC1] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs text-espresso">
+        <span class="flex items-center gap-2">
+          <i data-lucide="info" class="w-4 h-4 text-terracotta shrink-0"></i>
+          Showing editable sample shows so you can explore the insights right away.
+        </span>
+        <div class="flex items-center gap-3">
+          <button type="button" id="clear-data-banner-btn" class="font-semibold text-rosewood hover:underline">Clear All</button>
+        </div>
+      </div>
+
+      <!-- Summary KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="card p-4">
+          <p class="text-xs font-semibold uppercase tracking-wider text-taupe">Total Gross Revenue</p>
+          <p id="tk-total-rev" class="text-2xl sm:text-3xl font-bold text-espresso mt-1">$0</p>
+          <p id="tk-avg-rev" class="text-xs text-taupe mt-1">$0 avg / show</p>
+        </div>
+        <div class="card p-4">
+          <p class="text-xs font-semibold uppercase tracking-wider text-taupe">Total Orders</p>
+          <p id="tk-total-orders" class="text-2xl sm:text-3xl font-bold text-espresso mt-1">0</p>
+          <p id="tk-aov" class="text-xs text-taupe mt-1">$0.00 avg order</p>
+        </div>
+        <div class="card p-4">
+          <p class="text-xs font-semibold uppercase tracking-wider text-taupe">Peak Viewer Conv.</p>
+          <p id="tk-conv" class="text-2xl sm:text-3xl font-bold text-espresso mt-1">0%</p>
+          <p id="tk-avg-viewers" class="text-xs text-taupe mt-1">0 avg peak viewers</p>
+        </div>
+        <div class="card p-4">
+          <p class="text-xs font-semibold uppercase tracking-wider text-taupe">Repeat Buyer Rate</p>
+          <p id="tk-repeat-rate" class="text-2xl sm:text-3xl font-bold text-sage mt-1">0%</p>
+          <p id="tk-repeat-count" class="text-xs text-taupe mt-1">0 repeat orders</p>
+        </div>
+      </div>
+
+      <!-- Insights Strip -->
+      <div id="tracker-insights" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+      <!-- Charts Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 card p-5">
+          <h3 class="font-semibold text-espresso mb-3">Gross Revenue by Show</h3>
+          <div class="relative h-64">
+            <canvas id="tracker-rev-chart"></canvas>
+          </div>
+        </div>
+        <div class="lg:col-span-5 card p-5">
+          <h3 class="font-semibold text-espresso mb-3">Avg Revenue by BOGO Offer</h3>
+          <div class="relative h-64">
+            <canvas id="tracker-offer-chart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Show Log Table -->
+      <div class="card p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 class="font-semibold text-espresso">Show History Log</h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="tracker-filter-offer" class="rounded-xl border border-clay bg-linen px-3 py-1.5 text-xs font-medium text-espresso">
+              <option value="all">All BOGO Offers</option>
+              <option value="BOGO Free">BOGO Free</option>
+              <option value="BOGO 50% Off">BOGO 50% Off</option>
+              <option value="Buy 2 Get 1">Buy 2 Get 1</option>
+              <option value="Mystery Bundle">Mystery Bundle</option>
+            </select>
+            <select id="tracker-sort" class="rounded-xl border border-clay bg-linen px-3 py-1.5 text-xs font-medium text-espresso">
+              <option value="date-desc">Newest First</option>
+              <option value="rev-desc">Highest Revenue</option>
+              <option value="orders-desc">Most Orders</option>
+              <option value="repeat-desc">Highest Repeat %</option>
+            </select>
+            <button type="button" id="restore-sample-btn" class="px-3 py-1.5 rounded-xl border border-clay bg-linen hover:border-espresso text-xs font-medium text-espresso transition">Reset Sample</button>
+            <button type="button" id="clear-all-btn" class="px-3 py-1.5 rounded-xl border border-[#E6C5C5] bg-rosewood-soft hover:bg-[#F5D6D6] text-xs font-medium text-rosewood transition">Clear</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left min-w-[700px]">
+            <thead>
+              <tr class="border-b border-clay text-xs uppercase tracking-wider text-taupe">
+                <th class="py-2.5 pr-3 font-semibold">Date &amp; Slot</th>
+                <th class="py-2.5 px-2 font-semibold">Offer</th>
+                <th class="py-2.5 px-2 font-semibold text-right">Peak</th>
+                <th class="py-2.5 px-2 font-semibold text-right">Orders</th>
+                <th class="py-2.5 px-2 font-semibold text-right">Repeat</th>
+                <th class="py-2.5 px-2 font-semibold text-right">Gross Rev</th>
+                <th class="py-2.5 px-2 font-semibold">Top Sizes / Category</th>
+                <th class="py-2.5 pl-2 font-semibold text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="tracker-table-body" class="divide-y divide-clay/60"></tbody>
+          </table>
+        </div>
+        <div id="tracker-empty" class="hidden py-10 text-center text-sm text-taupe">
+          No shows logged yet. Click <strong class="text-espresso">Log Show</strong> to record your first stream, or <button type="button" id="empty-restore-btn" class="text-terracotta font-semibold underline">load sample data</button>.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Mobile Bottom Nav -->
+  <nav aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-clay px-2 py-2 grid grid-cols-4 gap-1">
+    <button type="button" data-tab="promo" class="mobile-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-semibold bg-espresso text-linen">
+      <i data-lucide="megaphone" class="w-4 h-4 mb-0.5"></i>
+      <span>Promo</span>
+    </button>
+    <button type="button" data-tab="calc" class="mobile-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium text-taupe">
+      <i data-lucide="calculator" class="w-4 h-4 mb-0.5"></i>
+      <span>Margin</span>
+    </button>
+    <button type="button" data-tab="live" class="mobile-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium text-taupe">
+      <i data-lucide="timer" class="w-4 h-4 mb-0.5"></i>
+      <span>Live</span>
+    </button>
+    <button type="button" data-tab="tracker" class="mobile-tab-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-[11px] font-medium text-taupe">
+      <i data-lucide="line-chart" class="w-4 h-4 mb-0.5"></i>
+      <span>Tracker</span>
+    </button>
+  </nav>
+
+  <!-- Add / Edit Show Modal -->
+  <div id="show-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="card w-full max-w-lg max-h-[90vh] overflow-y-auto p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="show-modal-title" class="font-display text-2xl font-bold text-espresso">Log a Show</h3>
+        <button type="button" id="close-show-modal" class="w-8 h-8 rounded-full hover:bg-sand flex items-center justify-center text-taupe">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="show-form" class="space-y-3.5">
+        <input type="hidden" id="sf-id" />
+        <div>
+          <label for="sf-title" class="block text-xs font-semibold text-taupe mb-1">Show Title</label>
+          <input id="sf-title" type="text" required placeholder="e.g. Friday BOGO Free Tops &amp; Sweaters" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 text-espresso" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="sf-date" class="block text-xs font-semibold text-taupe mb-1">Show Date</label>
+            <input id="sf-date" type="date" required class="w-full rounded-xl border border-clay bg-linen px-3 py-2 text-espresso" />
+          </div>
+          <div>
+            <label for="sf-slot" class="block text-xs font-semibold text-taupe mb-1">Time Slot</label>
+            <input id="sf-slot" type="text" required placeholder="e.g. Thu 7:00 PM" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 text-espresso" />
+          </div>
+        </div>
+        <div>
+          <label for="sf-offer" class="block text-xs font-semibold text-taupe mb-1">BOGO Offer</label>
+          <select id="sf-offer" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 text-espresso">
+            <option value="BOGO Free">BOGO Free</option>
+            <option value="BOGO 50% Off">BOGO 50% Off</option>
+            <option value="Buy 2 Get 1">Buy 2 Get 1</option>
+            <option value="Mystery Bundle">Mystery Bundle</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div>
+            <label for="sf-viewers" class="block text-xs font-semibold text-taupe mb-1">Peak Viewers</label>
+            <input id="sf-viewers" type="number" min="1" required placeholder="85" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 text-espresso" />
+          </div>
+          <div>
+            <label for="sf-orders" class="block text-xs font-semibold text-taupe mb-1">Orders</label>
+            <input id="sf-orders" type="number" min="0" required placeholder="32" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 text-espresso" />
+          </div>
+          <div>
+            <label for="sf-repeats" class="block text-xs font-semibold text-taupe mb-1">Repeat Buyers <span class="font-normal text-[10px]">(local)</span></label>
+            <input id="sf-repeats" type="number" min="0" value="0" placeholder="12" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 text-espresso" />
+          </div>
+          <div>
+            <label for="sf-rev" class="block text-xs font-semibold text-taupe mb-1">Gross Rev ($)</label>
+            <input id="sf-rev" type="number" min="0" step="0.01" required placeholder="920" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 text-espresso" />
+          </div>
+        </div>
+        <div>
+          <label for="sf-top" class="block text-xs font-semibold text-taupe mb-1">Top Sizes / Categories</label>
+          <input id="sf-top" type="text" placeholder="e.g. M–XL • Tops &amp; Dresses" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 text-espresso" />
+        </div>
+        <div>
+          <label for="sf-notes" class="block text-xs font-semibold text-taupe mb-1">Notes (optional)</label>
+          <textarea id="sf-notes" rows="2" placeholder="What converted best? Any traffic spike?" class="w-full rounded-xl border border-clay bg-linen px-3 py-2 text-espresso"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancel-show-modal" class="px-4 py-2 rounded-full border border-clay text-sm font-medium text-espresso hover:bg-sand">Cancel</button>
+          <button type="submit" class="px-5 py-2 rounded-full bg-espresso text-linen text-sm font-semibold hover:bg-[#3A2F27]">Save Show</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Supabase Cloud Sync / Account Modal -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="card w-full max-w-md p-6 space-y-4">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <p class="text-[11px] uppercase tracking-[0.14em] text-terracotta font-semibold">Supabase Cloud Sync</p>
+          <h3 id="auth-modal-title" class="font-display text-2xl font-bold text-espresso">Sign In to BOGO Studio</h3>
+        </div>
+        <button type="button" id="close-auth-modal" class="w-8 h-8 rounded-full hover:bg-sand flex items-center justify-center text-taupe">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Signed-out view -->
+      <div id="auth-form-view" class="space-y-4">
+        <div class="grid grid-cols-2 gap-1 bg-sand p-1 rounded-full border border-clay">
+          <button type="button" id="auth-mode-signin" class="py-1.5 rounded-full text-xs font-semibold bg-espresso text-linen transition">Sign In</button>
+          <button type="button" id="auth-mode-signup" class="py-1.5 rounded-full text-xs font-semibold text-taupe transition">Create Account</button>
+        </div>
+
+        <form id="auth-form" class="space-y-3">
+          <div>
+            <label for="auth-email" class="block text-xs font-semibold text-taupe mb-1">Email</label>
+            <input id="auth-email" type="email" required autocomplete="email" placeholder="you@boutique.com" class="w-full rounded-xl border border-clay bg-linen px-3.5 py-2.5 text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40" />
+          </div>
+          <div>
+            <label for="auth-password" class="block text-xs font-semibold text-taupe mb-1">Password</label>
+            <input id="auth-password" type="password" required minlength="6" autocomplete="current-password" placeholder="At least 6 characters" class="w-full rounded-xl border border-clay bg-linen px-3.5 py-2.5 text-espresso focus:outline-none focus:ring-2 focus:ring-terracotta/40" />
+          </div>
+          <p id="auth-feedback" class="hidden text-xs rounded-xl px-3 py-2 border"></p>
+          <button type="submit" id="auth-submit-btn" class="w-full py-2.5 rounded-full bg-terracotta hover:bg-terracotta-dark text-white text-sm font-semibold transition">Sign In</button>
+        </form>
+
+        <div class="pt-2 border-t border-clay flex flex-col gap-2 text-center">
+          <button type="button" id="auth-offline-btn" class="w-full py-2 rounded-full border border-clay hover:border-espresso text-xs font-semibold text-espresso transition">Use Offline (Local Only)</button>
+          <p class="text-[11px] text-taupe">Promos, Margin Calculator, and Checklist always work without signing in.</p>
+        </div>
+      </div>
+
+      <!-- Signed-in view -->
+      <div id="auth-account-view" class="hidden space-y-4">
+        <div class="rounded-2xl bg-sage-soft border border-[#C8DED4] p-4 flex items-center gap-3">
+          <div class="w-9 h-9 rounded-full bg-sage text-white flex items-center justify-center shrink-0">
+            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <p class="text-xs font-bold uppercase tracking-wider text-sage">Cloud Sync Active</p>
+            <p id="auth-user-email" class="text-sm font-semibold text-espresso truncate"></p>
+          </div>
+        </div>
+        <p class="text-xs text-taupe leading-relaxed">Your Show Tracker logs are stored securely in your Supabase <code class="font-mono bg-sand px-1 rounded">shows</code> table and sync across every device you sign in on.</p>
+        <div class="flex flex-col gap-2 pt-1">
+          <button type="button" id="auth-resync-btn" class="w-full py-2.5 rounded-full border border-clay hover:border-espresso text-xs font-semibold text-espresso transition">Refresh Cloud Shows</button>
+          <button type="button" id="auth-signout-btn" class="w-full py-2.5 rounded-full bg-rosewood-soft border border-[#E6C5C5] hover:opacity-90 text-xs font-semibold text-rosewood transition">Sign Out (Switch to Local)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Generic Confirm Modal (No alert/confirm) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="card w-full max-w-sm p-6 space-y-4">
+      <h3 id="confirm-title" class="font-display text-2xl font-bold text-espresso">Are you sure?</h3>
+      <p id="confirm-message" class="text-sm text-taupe leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" id="confirm-cancel-btn" class="px-4 py-2 rounded-full border border-clay text-sm font-medium text-espresso hover:bg-sand">Cancel</button>
+        <button type="button" id="confirm-ok-btn" class="px-4 py-2 rounded-full bg-rosewood text-white text-sm font-semibold hover:opacity-90">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 translate-y-2">
+    <div class="bg-espresso text-linen px-4 py-2.5 rounded-full shadow-lg text-sm font-medium flex items-center gap-2 whitespace-nowrap">
+      <i data-lucide="check" class="w-4 h-4 text-[#9FD3BC]"></i>
+      <span id="toast-msg">Copied!</span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ---------- Safe localStorage helpers ----------
+      function storageGet(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function storageSet(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          // ignore storage quota / privacy mode errors
+        }
+      }
+
+      // ---------- Toast ----------
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-2');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-2');
+          el.classList.remove('opacity-100', 'translate-y-0');
+        }, 2000);
+      }
+
+      // ---------- Custom Confirm Modal ----------
+      let confirmCallback = null;
+      function openConfirm(title, message, okLabel, onOk) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        document.getElementById('confirm-ok-btn').textContent = okLabel || 'Confirm';
+        confirmCallback = onOk;
+        document.getElementById('confirm-modal').classList.remove('hidden');
+      }
+      function closeConfirm() {
+        document.getElementById('confirm-modal').classList.add('hidden');
+        confirmCallback = null;
+      }
+      document.getElementById('confirm-cancel-btn').addEventListener('click', closeConfirm);
+      document.getElementById('confirm-ok-btn').addEventListener('click', () => {
+        const cb = confirmCallback;
+        closeConfirm();
+        if (cb) cb();
+      });
+
+      // ---------- Clipboard helper ----------
+      function copyText(text, label = 'Copied to clipboard') {
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(() => showToast(label)).catch(() => fallbackCopy(text, label));
+        } else {
+          fallbackCopy(text, label);
+        }
+      }
+      function fallbackCopy(text, label) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast(label);
+        } catch (e) {
+          showToast('Select & copy manually');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // ---------- Escape HTML ----------
+      function esc(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // ---------- Tab Navigation ----------
+      let calcChart = null;
+      let trackerRevChart = null;
+      let trackerOfferChart = null;
+
+      function switchTab(tabId) {
+        document.querySelectorAll('.tab-panel').forEach(p => {
+          p.classList.toggle('hidden', p.id !== `panel-${tabId}`);
+        });
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+          const isActive = btn.dataset.tab === tabId;
+          btn.classList.toggle('active', isActive);
+          btn.classList.toggle('text-taupe', !isActive);
+        });
+        document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+          const isActive = btn.dataset.tab === tabId;
+          btn.classList.toggle('bg-espresso', isActive);
+          btn.classList.toggle('text-linen', isActive);
+          btn.classList.toggle('text-taupe', !isActive);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        // Resize charts when becoming visible
+        if (tabId === 'calc' && calcChart) setTimeout(() => calcChart.resize(), 60);
+        if (tabId === 'tracker') {
+          setTimeout(() => {
+            if (trackerRevChart) trackerRevChart.resize();
+            if (trackerOfferChart) trackerOfferChart.resize();
+          }, 60);
+        }
+      }
+      document.querySelectorAll('.tab-btn, .mobile-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      document.getElementById('quick-go-live-btn').addEventListener('click', () => switchTab('live'));
+
+      // ==========================================================
+      // MODULE 1: SHOW PROMO & HOOK GENERATOR
+      // ==========================================================
+      const offerMeta = {
+        'bogo-free': { short: 'BOGO FREE', rule: 'Buy 1, Get 1 Free', badge: '2 pieces for the price of 1' },
+        'bogo-50': { short: 'BOGO 50% OFF', rule: 'Buy 1, Get 1 50% Off', badge: 'Second piece is HALF OFF' },
+        'b2g1': { short: 'BUY 2 GET 1 FREE', rule: 'Buy 2, Get 1 Free', badge: 'Grab 2 & unlock a 3rd FREE' },
+        'mystery-bundle': { short: 'MYSTERY BOGO BUNDLE', rule: 'Mystery Size Bundle', badge: 'Curated 3-piece boutique bag by size' }
+      };
+      const themeMeta = {
+        'fast-drop': { titleWord: 'FAST DROP', energy: '30-second sudden-death pulls', vibe: 'fast-paced' },
+        'boutique-restock': { titleWord: 'NEW RESTOCK', energy: 'fresh boutique racks straight off the hanger', vibe: 'fresh-arrivals' },
+        'weekend-cleanout': { titleWord: 'CLOSET CLEANOUT', energy: 'deep rack steals so I can make room', vibe: 'clearance' },
+        'evening-haul': { titleWord: 'GIRLS’ NIGHT HAUL', energy: 'cozy try-on + styling tips while we bundle', vibe: 'community' },
+        'clearance-steals': { titleWord: 'LAST-CALL STEALS', energy: 'everything must move tonight', vibe: 'urgency' }
+      };
+
+      let promoVariation = 0;
+      let latestPromoPack = '';
+
+      function buildPromoCopy() {
+        const offerKey = document.getElementById('promo-offer').value;
+        const themeKey = document.getElementById('promo-theme').value;
+        const cat = document.getElementById('promo-category').value;
+        const sizes = document.getElementById('promo-sizes').value;
+        const timeStr = document.getElementById('promo-time').value.trim() || 'Tonight at 7 PM PT';
+        const perk = document.getElementById('promo-start').value.trim() || 'Fast shipping • Live giveaways';
+
+        const o = offerMeta[offerKey];
+        const t = themeMeta[themeKey];
+        const v = promoVariation;
+
+        const titleSets = [
+          [
+            `✨ ${o.short} ${cat.toUpperCase()} | ${sizes} | ${t.titleWord} • ${perk}`,
+            `🛍️ ${t.titleWord}: ${o.rule} Boutique ${cat} (${sizes}) — Bookmark Now!`,
+            `🔥 ${o.short} Women’s ${cat} | ${sizes} | ${timeStr} | Bundle & Save!`
+          ],
+          [
+            `💖 ${o.short} ALERT! Women’s ${cat} ${sizes} • ${t.energy.slice(0, 26)}`,
+            `⚡ ${sizes} ${cat} ${o.short} — ${perk} | Don’t Miss This Rack!`,
+            `🎉 ${t.titleWord} Boutique Live: ${o.rule} | ${sizes} ${cat}`
+          ],
+          [
+            `🚨 ${o.short} TONIGHT: ${cat} (${sizes}) | ${perk}`,
+            `✨ Boutique ${cat} ${o.rule} | ${sizes} | ${t.titleWord} Drops!`,
+            `👗 Grab Your Size! ${o.short} ${cat} (${sizes}) • Bookmark for Giveaways`
+          ]
+        ];
+
+        const pinSets = [
+          [
+            `✨ DEAL RULE: ${o.short} (${o.badge})! Win your piece, then drop your size in chat for the matching pull. ${perk}.`,
+            `📌 NEW HERE? Tap FOLLOW + BOOKMARK our next show so you get the ping before the best ${sizes} ${cat} go!`,
+            `📦 BUNDLE SHIPPING TIP: Stay & stack your cart — combined shipping saves you big on ${o.rule} orders!`
+          ],
+          [
+            `🛍️ HOW ${o.short} WORKS: Every order automatically qualifies. Comment your size (${sizes}) so I pull your favorites first!`,
+            `🎁 GIVEAWAY + DEALS: Follow the shop + bookmark the show banner to unlock live giveaway drops between ${cat} rounds.`,
+            `⏳ FAST-DROP PACE: We’re moving quickly tonight so you score the best boutique pieces without waiting around!`
+          ]
+        ];
+
+        const captionSets = [
+          [
+            `Your closet called—it wants ${o.short} boutique ${cat} (${sizes})! ✨ Going LIVE on Whatnot ${timeStr} with ${t.energy}. ${perk}.\n\nBookmark the show now so you don’t miss your size before it sells out! 📲\n\n#WhatnotFashion #WomensBoutique #BOGODeal #LiveShopping #BoutiqueFinds #${cat.replace(/[^a-zA-Z]/g, '')}`,
+            `POV: You found a live boutique running ${o.rule} on cute ${cat} in sizes ${sizes} 💕 Join me ${timeStr} on Whatnot (${perk}). Drop a 🤍 if you want your size pulled first!\n\n#WhatnotSeller #ShopWithMe #BOGOFree #AffordableFashion #ClosetRefresh`
+          ],
+          [
+            `Don’t pay full price for ${cat} when it’s ${o.short} live on Whatnot ${timeStr}! Sizes ${sizes} ready to ship, ${perk}. Tap the link in bio to bookmark before the first rack drops! 🛍️\n\n#WhatnotLive #WomensStyle #BoutiqueSale #FashionDeals #LiveSale`,
+            `Reminder: ${t.titleWord} goes LIVE ${timeStr}! Every pull is ${o.badge} in ${sizes} ${cat}. Tag your shopping bestie who loves a good boutique deal ✨\n\n#OOTD #BoutiqueHaul #WhatnotFinds #BOGOSale #ThriftedAndBoutique`
+          ]
+        ];
+
+        const hookSets = [
+          [
+            `“Quick reset for everyone rolling in — we’re doing ${o.short} on ${cat} right now, and ${sizes} is moving fast! Bookmark the show at the top so you catch the next drop.”`,
+            `“Chat, drop your size in the comments RIGHT NOW so I pull a ${o.rule} piece just for you in the next 60 seconds!”`,
+            `“3… 2… 1… last call! At this price plus ${o.badge}, this one will NOT sit on the rack twice.”`,
+            `“Before I hang the next gem, tap Follow and hit the bookmark bell — giveaway pops right after this ${cat} round!”`
+          ],
+          [
+            `“If you’ve been waiting to refresh your ${cat}, tonight is the night: ${o.short} means ${o.badge}. Who’s claiming ${sizes}?”`,
+            `“Heads up — only ONE of this piece on the hanger. Win it now and unlock your ${o.rule} bonus immediately!”`,
+            `“Don’t forget combined shipping stays open all show — stack your ${o.short} picks and maximize every dollar.”`,
+            `“New faces welcome! Say hi with your size and bookmark this show so you’re first in line for our ${t.titleWord} finale.”`
+          ]
+        ];
+
+        const titles = titleSets[v % titleSets.length];
+        const pins = pinSets[v % pinSets.length];
+        const captions = captionSets[v % captionSets.length];
+        const hooks = hookSets[v % hookSets.length];
+
+        renderCopyList('promo-titles-list', titles, 'Title');
+        renderCopyList('promo-pins-list', pins, 'Pin');
+        renderCopyList('promo-captions-list', captions, 'Caption');
+        renderCopyList('promo-hooks-list', hooks, 'Hook');
+
+        latestPromoPack = [
+          `=== WHATNOT SHOW TITLES ===`,
+          ...titles.map((s, i) => `${i + 1}. ${s}`),
+          ``,
+          `=== PINNED CHAT REMINDERS ===`,
+          ...pins.map((s, i) => `${i + 1}. ${s}`),
+          ``,
+          `=== TIKTOK / REELS CAPTIONS ===`,
+          ...captions.map((s, i) => `${i + 1}. ${s}`),
+          ``,
+          `=== LIVE URGENCY HOOKS ===`,
+          ...hooks.map((s, i) => `${i + 1}. ${s}`)
+        ].join('\n');
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      function renderCopyList(containerId, items, label) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = '';
+        items.forEach((txt, idx) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'rounded-xl bg-linen border border-clay p-3.5 flex flex-col gap-2 hover:border-terracotta/50 transition';
+          wrap.innerHTML = `
+            <p class="text-sm text-espresso whitespace-pre-line leading-relaxed">${esc(txt)}</p>
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] text-taupe font-medium">${txt.length} chars</span>
+              <button type="button" class="copy-btn px-2.5 py-1 rounded-full bg-white border border-clay hover:border-espresso text-xs font-semibold text-espresso flex items-center gap-1 transition">
+                <i data-lucide="copy" class="w-3 h-3"></i>
+                Copy
+              </button>
+            </div>
+          `;
+          wrap.querySelector('.copy-btn').addEventListener('click', () => {
+            copyText(txt, `${label} ${idx + 1} copied!`);
+          });
+          el.appendChild(wrap);
+        });
+      }
+
+      ['promo-offer', 'promo-theme', 'promo-category', 'promo-sizes', 'promo-time', 'promo-start'].forEach(id => {
+        document.getElementById(id).addEventListener('input', buildPromoCopy);
+        document.getElementById(id).addEventListener('change', buildPromoCopy);
+      });
+      document.getElementById('shuffle-promo-btn').addEventListener('click', () => {
+        promoVariation++;
+        buildPromoCopy();
+        showToast('Generated fresh copy variation');
+      });
+      document.getElementById('copy-all-promo-btn').addEventListener('click', () => {
+        copyText(latestPromoPack, 'Full promo pack copied!');
+      });
+
+      // ==========================================================
+      // MODULE 2: BOGO DEAL & MARGIN CALCULATOR
+      // ==========================================================
+      let activeDeal = 'bogo-free';
+      const dealDefs = {
+        'bogo-free': { label: 'BOGO Free', items: 2, paidMult: 1.0, desc: '2 items for 1× price' },
+        'bogo-50': { label: 'BOGO 50% Off', items: 2, paidMult: 1.5, desc: '2 items for 1.5× price' },
+        'b2g1': { label: 'Buy 2 Get 1', items: 3, paidMult: 2.0, desc: '3 items for 2× price' }
+      };
+
+      function fmtUSD(n) {
+        const sign = n < 0 ? '-' : '';
+        return `${sign}$${Math.abs(n).toFixed(2)}`;
+      }
+
+      function computeDeal(dealKey, params) {
+        const d = dealDefs[dealKey];
+        const itemRev = params.price * d.paidMult;
+        const taxAmt = (itemRev + params.buyerShip) * (params.taxPct / 100);
+        const orderTotalForProc = itemRev + params.buyerShip + taxAmt;
+        const commFee = itemRev * (params.commPct / 100);
+        const procFee = orderTotalForProc * (params.procPct / 100) + params.procFlat;
+        const totalFees = commFee + procFee;
+        const totalCogs = params.cogs * d.items;
+        const totalShipSupply = params.shipSubsidy + params.supply;
+        const netProfit = itemRev - totalFees - totalCogs - totalShipSupply;
+        const marginPct = itemRev > 0 ? (netProfit / itemRev) * 100 : 0;
+        const effPricePerItem = itemRev / d.items;
+        return {
+          dealKey, label: d.label, items: d.items, desc: d.desc,
+          itemRev, taxAmt, orderTotalForProc, commFee, procFee, totalFees,
+          totalCogs, totalShipSupply, netProfit, marginPct, effPricePerItem
+        };
+      }
+
+      function updateCalc() {
+        const tierVal = document.getElementById('calc-tier').value;
+        document.getElementById('custom-comm-wrap').classList.toggle('hidden', tierVal !== 'custom');
+        const commPct = tierVal === 'custom'
+          ? Math.max(0, parseFloat(document.getElementById('calc-custom-comm').value) || 0)
+          : parseFloat(tierVal);
+
+        const params = {
+          cogs: Math.max(0, parseFloat(document.getElementById('calc-cogs').value) || 0),
+          price: Math.max(0.01, parseFloat(document.getElementById('calc-price').value) || 0),
+          commPct,
+          procPct: Math.max(0, parseFloat(document.getElementById('calc-proc-pct').value) || 0),
+          procFlat: Math.max(0, parseFloat(document.getElementById('calc-proc-flat').value) || 0),
+          buyerShip: Math.max(0, parseFloat(document.getElementById('calc-buyer-ship').value) || 0),
+          taxPct: Math.max(0, parseFloat(document.getElementById('calc-tax-pct').value) || 0),
+          shipSubsidy: Math.max(0, parseFloat(document.getElementById('calc-ship-subsidy').value) || 0),
+          supply: Math.max(0, parseFloat(document.getElementById('calc-supply').value) || 0),
+          fixed: Math.max(0, parseFloat(document.getElementById('calc-fixed').value) || 0),
+          goal: Math.max(0, parseFloat(document.getElementById('calc-goal').value) || 0)
+        };
+
+        const cur = computeDeal(activeDeal, params);
+        const all = ['bogo-free', 'bogo-50', 'b2g1'].map(k => computeDeal(k, params));
+
+        // Update KPIs
+        const profitEl = document.getElementById('kpi-net-profit');
+        profitEl.textContent = fmtUSD(cur.netProfit);
+        profitEl.className = `text-2xl sm:text-3xl font-bold mt-1 ${cur.netProfit >= 0 ? 'text-espresso' : 'text-rosewood'}`;
+
+        const badge = document.getElementById('kpi-margin-badge');
+        badge.textContent = `${cur.marginPct.toFixed(1)}% margin`;
+        if (cur.marginPct >= 30) {
+          badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold mt-1.5 bg-sage-soft text-sage';
+        } else if (cur.marginPct >= 15) {
+          badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold mt-1.5 bg-ochre-soft text-ochre';
+        } else {
+          badge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-xs font-semibold mt-1.5 bg-rosewood-soft text-rosewood';
+        }
+
+        document.getElementById('kpi-bundle-price').textContent = fmtUSD(cur.itemRev);
+        document.getElementById('kpi-eff-price').textContent = `${fmtUSD(cur.effPricePerItem)} / piece avg`;
+
+        if (cur.netProfit > 0) {
+          const be = Math.ceil(params.fixed / cur.netProfit);
+          document.getElementById('kpi-breakeven').textContent = `${be} order${be === 1 ? '' : 's'}`;
+          document.getElementById('kpi-breakeven-sub').textContent = `Covers ${fmtUSD(params.fixed)} fixed costs`;
+          const tgtOrders = Math.ceil((params.fixed + params.goal) / cur.netProfit);
+          document.getElementById('kpi-target-rev').textContent = `$${Math.round(tgtOrders * cur.itemRev).toLocaleString()}`;
+          document.getElementById('kpi-target-orders').textContent = `${tgtOrders} orders to net $${params.goal.toLocaleString()}`;
+        } else {
+          document.getElementById('kpi-breakeven').textContent = 'N/A';
+          document.getElementById('kpi-breakeven-sub').textContent = 'Raise price or lower cost';
+          document.getElementById('kpi-target-rev').textContent = '—';
+          document.getElementById('kpi-target-orders').textContent = 'Unprofitable per order';
+        }
+
+        // Tip Callout
+        const tipBox = document.getElementById('calc-tip-box');
+        const tipText = document.getElementById('calc-tip-text');
+        if (cur.netProfit <= 0) {
+          tipBox.className = 'rounded-2xl px-4 py-3.5 border flex items-start gap-3 bg-rosewood-soft border-[#E6C5C5] text-espresso';
+          const minPrice = Math.ceil((cur.totalCogs + cur.totalShipSupply + params.procFlat + (params.buyerShip * (1 + params.taxPct/100) * params.procPct/100)) / (dealDefs[activeDeal].paidMult * (1 - params.commPct/100 - (1 + params.taxPct/100) * params.procPct/100)));
+          tipText.textContent = `At ${fmtUSD(params.price)}, ${cur.label} loses ${fmtUSD(Math.abs(cur.netProfit))} per order. Try starting single items around $${isFinite(minPrice) && minPrice > 0 ? minPrice + 2 : Math.round(params.price + 6)}+ or switching to BOGO 50% Off to protect your margin.`;
+        } else if (cur.marginPct < 20) {
+          tipBox.className = 'rounded-2xl px-4 py-3.5 border flex items-start gap-3 bg-ochre-soft border-[#EED3B1] text-espresso';
+          tipText.textContent = `Tight margin (${cur.marginPct.toFixed(1)}%). Consider switching to BOGO 50% Off (nets ${fmtUSD(all[1].netProfit)}/order) or bundling higher-cost pieces separately while reserving ${cur.label} for low-COGS racks.`;
+        } else {
+          tipBox.className = 'rounded-2xl px-4 py-3.5 border flex items-start gap-3 bg-sage-soft border-[#C8DED4] text-espresso';
+          tipText.textContent = `Healthy margin! You keep ${fmtUSD(cur.netProfit)} per ${cur.label} order after ${params.commPct.toFixed(1)}% commission, processing, COGS, and packaging. Effective Whatnot fee rate is ${((cur.totalFees / cur.itemRev) * 100).toFixed(1)}% of item revenue.`;
+        }
+
+        // Breakdown rows
+        document.getElementById('breakdown-deal-label').textContent = `${cur.label} (${cur.items} items)`;
+        const rows = [
+          { label: `Gross Item Revenue (${cur.desc})`, val: fmtUSD(cur.itemRev), cls: 'font-semibold text-espresso' },
+          { label: `Whatnot Commission (${params.commPct.toFixed(1)}% on item only)`, val: `−${fmtUSD(cur.commFee)}`, cls: 'text-rosewood' },
+          { label: `Payment Processing (${params.procPct.toFixed(1)}% on $${cur.orderTotalForProc.toFixed(2)} + $${params.procFlat.toFixed(2)})`, val: `−${fmtUSD(cur.procFee)}`, cls: 'text-rosewood' },
+          { label: `Inventory Cost (${cur.items} × $${params.cogs.toFixed(2)})`, val: `−${fmtUSD(cur.totalCogs)}`, cls: 'text-taupe' },
+          { label: `Shipping Subsidy & Mailer Supplies`, val: `−${fmtUSD(cur.totalShipSupply)}`, cls: 'text-taupe' },
+          { label: `Net Profit per Order`, val: fmtUSD(cur.netProfit), cls: `font-bold text-base ${cur.netProfit >= 0 ? 'text-sage' : 'text-rosewood'}`, divider: true }
+        ];
+        document.getElementById('calc-breakdown-rows').innerHTML = rows.map(r => `
+          <div class="flex items-center justify-between gap-2 ${r.divider ? 'pt-2.5 mt-2 border-t border-clay' : ''}">
+            <span class="${r.divider ? 'font-bold text-espresso' : 'text-taupe'}">${esc(r.label)}</span>
+            <span class="tabular-nums shrink-0 ${r.cls}">${r.val}</span>
+          </div>
+        `).join('');
+
+        // Comparison Table
+        document.getElementById('calc-compare-body').innerHTML = all.map(d => {
+          const isCur = d.dealKey === activeDeal;
+          return `
+            <tr class="${isCur ? 'bg-blush/60' : ''}">
+              <td class="py-2.5 pr-3 font-medium text-espresso whitespace-nowrap">
+                ${esc(d.label)}
+                ${isCur ? '<span class="ml-1.5 text-[10px] uppercase tracking-wider font-bold text-terracotta">Active</span>' : ''}
+              </td>
+              <td class="py-2.5 px-2 text-right tabular-nums text-espresso">${fmtUSD(d.itemRev)}</td>
+              <td class="py-2.5 px-2 text-right tabular-nums text-rosewood">−${fmtUSD(d.totalFees)}</td>
+              <td class="py-2.5 px-2 text-right tabular-nums font-semibold ${d.netProfit >= 0 ? 'text-sage' : 'text-rosewood'}">${fmtUSD(d.netProfit)}</td>
+              <td class="py-2.5 pl-2 text-right tabular-nums text-taupe">${d.marginPct.toFixed(1)}%</td>
+            </tr>
+          `;
+        }).join('');
+
+        // Chart.js stacked/grouped bar
+        const ctx = document.getElementById('calc-chart').getContext('2d');
+        const chartData = {
+          labels: all.map(d => d.label),
+          datasets: [
+            {
+              label: 'Net Profit',
+              data: all.map(d => Number(Math.max(0, d.netProfit).toFixed(2))),
+              backgroundColor: '#3D6B59',
+              borderRadius: 6
+            },
+            {
+              label: 'COGS + Supplies',
+              data: all.map(d => Number((d.totalCogs + d.totalShipSupply).toFixed(2))),
+              backgroundColor: '#D6C6B4',
+              borderRadius: 6
+            },
+            {
+              label: 'Whatnot Fees',
+              data: all.map(d => Number(d.totalFees.toFixed(2))),
+              backgroundColor: '#B5634B',
+              borderRadius: 6
+            }
+          ]
+        };
+        if (calcChart) {
+          calcChart.data = chartData;
+          calcChart.update();
+        } else {
+          calcChart = new Chart(ctx, {
+            type: 'bar',
+            data: chartData,
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 8, color: '#241D18', font: { size: 12 } } },
+                tooltip: { callbacks: { label: c => `${c.dataset.label}: $${c.parsed.y.toFixed(2)}` } }
+              },
+              scales: {
+                x: { stacked: true, grid: { display: false }, ticks: { color: '#241D18', font: { weight: '600' } } },
+                y: { stacked: true, grid: { color: '#EFE7DC' }, ticks: { color: '#6B5E54', callback: v => `$${v}` } }
+              }
+            }
+          });
+        }
+      }
+
+      document.querySelectorAll('.calc-deal-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeDeal = btn.dataset.deal;
+          document.querySelectorAll('.calc-deal-btn').forEach(b => {
+            const on = b.dataset.deal === activeDeal;
+            b.className = `calc-deal-btn py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition ${on ? 'border-espresso bg-espresso text-linen' : 'border-clay bg-linen text-espresso hover:border-espresso'}`;
+          });
+          updateCalc();
+        });
+      });
+      ['calc-cogs', 'calc-price', 'calc-tier', 'calc-custom-comm', 'calc-proc-pct', 'calc-proc-flat', 'calc-buyer-ship', 'calc-tax-pct', 'calc-ship-subsidy', 'calc-supply', 'calc-fixed', 'calc-goal'].forEach(id => {
+        document.getElementById(id).addEventListener('input', updateCalc);
+        document.getElementById(id).addEventListener('change', updateCalc);
+      });
+      document.getElementById('reset-calc-btn').addEventListener('click', () => {
+        document.getElementById('calc-cogs').value = '6.50';
+        document.getElementById('calc-price').value = '28.00';
+        document.getElementById('calc-tier').value = '8.0';
+        document.getElementById('calc-proc-pct').value = '2.9';
+        document.getElementById('calc-proc-flat').value = '0.30';
+        document.getElementById('calc-buyer-ship').value = '8.00';
+        document.getElementById('calc-tax-pct').value = '8.0';
+        document.getElementById('calc-ship-subsidy').value = '0.00';
+        document.getElementById('calc-supply').value = '0.65';
+        document.getElementById('calc-fixed').value = '65';
+        document.getElementById('calc-goal').value = '400';
+        activeDeal = 'bogo-free';
+        document.querySelectorAll('.calc-deal-btn').forEach(b => {
+          const on = b.dataset.deal === activeDeal;
+          b.className = `calc-deal-btn py-2.5 px-2 rounded-xl border text-xs sm:text-sm font-semibold transition ${on ? 'border-espresso bg-espresso text-linen' : 'border-clay bg-linen text-espresso hover:border-espresso'}`;
+        });
+        updateCalc();
+        showToast('Calculator defaults restored');
+      });
+
+      // ==========================================================
+      // MODULE 3: PRE-SHOW CHECKLIST & LIVE PACE TIMER
+      // ==========================================================
+      const defaultChecklist = [
+        { id: 'c1', group: 'Prep & Assets', text: 'Bright, clean cover thumbnail showing BOGO offer text & clothing flat-lay', done: false },
+        { id: 'c2', group: 'Prep & Assets', text: 'Stage rack by size & verify shipping weight profile (poly mailers ready)', done: false },
+        { id: 'c3', group: 'Prep & Assets', text: 'Pre-load 5–10 hero items + giveaway lots into Whatnot show queue', done: false },
+        { id: 'c4', group: '24 Hours Before', text: 'Schedule show with keyword-rich BOGO title & share bookmark link', done: false },
+        { id: 'c5', group: '24 Hours Before', text: 'Post 15s TikTok / Reels teaser showing 3 best pieces & show time', done: false },
+        { id: 'c6', group: '2 Hours Before', text: 'Share IG Story countdown sticker + reminder to tap Bookmark', done: false },
+        { id: 'c7', group: '2 Hours Before', text: 'Check ring light, audio mic, framing, and pin a clean BOGO sign behind rack', done: false },
+        { id: 'c8', group: '15 Minutes Before', text: 'Post “Going Live in 15!” Story & drop reminder in VIP buyer chat', done: false },
+        { id: 'c9', group: '15 Minutes Before', text: 'Copy Pinned Chat Reminder & queue your strongest opening hook item', done: false }
+      ];
+
+      let checklist = storageGet('bogo_studio_checklist_v1', defaultChecklist);
+      if (!Array.isArray(checklist) || checklist.length === 0) checklist = defaultChecklist.map(x => ({ ...x }));
+
+      function saveChecklist() {
+        storageSet('bogo_studio_checklist_v1', checklist);
+      }
+
+      function renderChecklist() {
+        const doneCount = checklist.filter(i => i.done).length;
+        const total = checklist.length;
+        const pct = total ? Math.round((doneCount / total) * 100) : 0;
+        document.getElementById('checklist-summary').textContent = `${doneCount} of ${total} completed (${pct}%)`;
+        document.getElementById('checklist-bar').style.width = `${pct}%`;
+
+        const groups = ['Prep & Assets', '24 Hours Before', '2 Hours Before', '15 Minutes Before'];
+        const container = document.getElementById('checklist-container');
+        container.innerHTML = '';
+
+        groups.forEach(g => {
+          const items = checklist.filter(i => i.group === g);
+          if (items.length === 0) return;
+          const block = document.createElement('div');
+          block.innerHTML = `<h4 class="text-[11px] uppercase tracking-[0.12em] font-bold text-terracotta mb-2">${esc(g)}</h4>`;
+          const list = document.createElement('div');
+          list.className = 'space-y-1.5';
+          items.forEach(item => {
+            const row = document.createElement('div');
+            row.className = `flex items-start gap-2.5 rounded-xl px-3 py-2.5 border transition ${item.done ? 'bg-sage-soft/50 border-[#CFE0D7]' : 'bg-linen border-clay hover:border-espresso/30'}`;
+            row.innerHTML = `
+              <input type="checkbox" ${item.done ? 'checked' : ''} class="mt-0.5 w-4 h-4 rounded accent-[#3D6B59] cursor-pointer shrink-0" />
+              <span class="flex-1 text-sm leading-snug cursor-pointer ${item.done ? 'line-through text-taupe' : 'text-espresso'}">${esc(item.text)}</span>
+              <button type="button" class="del-task text-taupe/70 hover:text-rosewood p-0.5 shrink-0" title="Remove step">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i>
+              </button>
+            `;
+            const cb = row.querySelector('input');
+            const label = row.querySelector('span');
+            const toggle = () => {
+              item.done = !item.done;
+              saveChecklist();
+              renderChecklist();
+            };
+            cb.addEventListener('change', toggle);
+            label.addEventListener('click', toggle);
+            row.querySelector('.del-task').addEventListener('click', () => {
+              checklist = checklist.filter(x => x.id !== item.id);
+              saveChecklist();
+              renderChecklist();
+            });
+            list.appendChild(row);
+          });
+          block.appendChild(list);
+          container.appendChild(block);
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+
+      document.getElementById('add-task-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const text = document.getElementById('new-task-text').value.trim();
+        const group = document.getElementById('new-task-group').value;
+        if (!text) return;
+        checklist.push({ id: `c_${Date.now()}`, group, text, done: false });
+        document.getElementById('new-task-text').value = '';
+        saveChecklist();
+        renderChecklist();
+        showToast('Pre-show step added');
+      });
+
+      document.getElementById('reset-checklist-btn').addEventListener('click', () => {
+        openConfirm('Reset Checklist?', 'Uncheck all pre-show items so you are ready for your next live stream.', 'Reset Checks', () => {
+          checklist.forEach(i => { i.done = false; });
+          saveChecklist();
+          renderChecklist();
+          showToast('Checklist reset');
+        });
+      });
+
+      // Giveaway Cadence Planner
+      function renderGiveawayCadence() {
+        const dur = parseInt(document.getElementById('give-duration').value, 10) || 90;
+        const interval = parseInt(document.getElementById('give-interval').value, 10) || 20;
+        const times = [];
+        for (let m = interval; m <= dur; m += interval) {
+          times.push(m);
+        }
+        const el = document.getElementById('giveaway-slots');
+        el.innerHTML = `
+          <div class="font-semibold text-espresso">Recommended: ${times.length} giveaway${times.length === 1 ? '' : 's'}</div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            ${times.map((m, idx) => `<span class="px-2 py-1 rounded-full bg-white border border-clay font-medium">#${idx + 1} at ${m}m</span>`).join('')}
+          </div>
+          <p class="text-[11px] text-taupe pt-1">Tip: Pin your BOGO rule right as each giveaway starts so new viewers convert while they wait for the spin.</p>
+        `;
+      }
+      document.getElementById('give-duration').addEventListener('change', renderGiveawayCadence);
+      document.getElementById('give-interval').addEventListener('change', renderGiveawayCadence);
+
+      // Quick-Shoutout Scripts
+      const liveScripts = [
+        { tag: 'Opening Welcome', text: '“Hey gorgeous! Welcome in — tap Follow and hit the bookmark bell at the top so you never miss our BOGO drops. Tell me your size in chat and I’ll pull something cute for you next!”' },
+        { tag: 'BOGO Rule Reset', text: '“Quick rule check for new friends: everything on this rack is BOGO! Win your first piece, stay in the room, and score your bundle bonus while combined shipping keeps your total low.”' },
+        { tag: 'Giveaway Callout', text: '“Giveaway is LIVE! It’s free to enter for followers — drop a heart in chat and make sure this show is bookmarked while we spin the wheel in 30 seconds!”' },
+        { tag: 'Last-Call Urgency', text: '“Going once, going twice… final 10 seconds on this hanger! If this is your size, tap that bid bar right now before it moves on.”' }
+      ];
+      function renderLiveScripts() {
+        const el = document.getElementById('shoutout-scripts-list');
+        el.innerHTML = '';
+        liveScripts.forEach(s => {
+          const card = document.createElement('div');
+          card.className = 'rounded-xl bg-linen border border-clay p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+          card.innerHTML = `
+            <div class="min-w-0">
+              <span class="text-[10px] uppercase tracking-wider font-bold text-terracotta">${esc(s.tag)}</span>
+              <p class="text-sm text-espresso mt-0.5 leading-snug">${esc(s.text)}</p>
+            </div>
+            <button type="button" class="copy-btn self-start sm:self-center shrink-0 px-3 py-1.5 rounded-full bg-white border border-clay hover:border-espresso text-xs font-semibold text-espresso flex items-center gap-1">
+              <i data-lucide="copy" class="w-3 h-3"></i>
+              Copy
+            </button>
+          `;
+          card.querySelector('.copy-btn').addEventListener('click', () => copyText(s.text, `${s.tag} copied!`));
+          el.appendChild(card);
+        });
+      }
+
+      // Live Pace Timer
+      const RING_CIRCUMFERENCE = 2 * Math.PI * 80; // ~502.65
+      let timerDuration = 30;
+      let timerRemaining = 30;
+      let timerInterval = null;
+      let timerRunning = false;
+      let soundEnabled = true;
+      let sessionItems = 0;
+      let sessionSeconds = 0;
+
+      function playChime(freq = 660, duration = 0.14) {
+        if (!soundEnabled) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + duration);
+        } catch (e) {
+          // audio blocked or unavailable
+        }
+      }
+
+      function fmtMMSS(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return `${m}:${r.toString().padStart(2, '0')}`;
+      }
+
+      function updateTimerUI() {
+        document.getElementById('timer-display').textContent = fmtMMSS(timerRemaining);
+        const ratio = timerDuration > 0 ? (timerRemaining / timerDuration) : 0;
+        const ring = document.getElementById('timer-progress');
+        ring.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - Math.max(0, Math.min(1, ratio))));
+        if (timerRemaining <= 5 && timerRunning) {
+          ring.style.stroke = '#9A3A3A';
+        } else if (timerRemaining <= 10 && timerRunning) {
+          ring.style.stroke = '#A8611B';
+        } else {
+          ring.style.stroke = '#B5634B';
+        }
+
+        document.getElementById('timer-toggle-label').textContent = timerRunning ? 'Pause Timer' : (timerRemaining === 0 ? 'Restart Timer' : 'Start Timer');
+        document.getElementById('timer-status').textContent = timerRunning ? 'Live Pull' : (timerRemaining === 0 ? "Time's Up!" : 'Ready');
+
+        document.getElementById('session-items').textContent = String(sessionItems);
+        document.getElementById('session-elapsed').textContent = fmtMMSS(sessionSeconds);
+        document.getElementById('session-avg').textContent = sessionItems > 0 ? `${Math.round(sessionSeconds / sessionItems)}s` : '—';
+      }
+
+      function stopTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerRunning = false;
+        updateTimerUI();
+      }
+
+      function startTimer() {
+        if (timerRemaining <= 0) timerRemaining = timerDuration;
+        clearInterval(timerInterval);
+        timerRunning = true;
+        updateTimerUI();
+        timerInterval = setInterval(() => {
+          timerRemaining = Math.max(0, timerRemaining - 1);
+          sessionSeconds++;
+          if (timerRemaining === 10) playChime(520, 0.12);
+          if (timerRemaining === 0) {
+            playChime(880, 0.28);
+            stopTimer();
+          } else {
+            updateTimerUI();
+          }
+        }, 1000);
+      }
+
+      function setPreset(sec) {
+        stopTimer();
+        timerDuration = sec;
+        timerRemaining = sec;
+        document.querySelectorAll('.preset-btn').forEach(b => {
+          const on = parseInt(b.dataset.sec, 10) === sec;
+          b.className = `preset-btn py-2 px-2 rounded-xl border text-xs font-semibold transition ${on ? 'border-espresso bg-espresso text-linen' : 'border-clay bg-linen text-espresso hover:border-espresso'}`;
+        });
+        updateTimerUI();
+      }
+
+      document.querySelectorAll('.preset-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          document.getElementById('custom-timer-row').classList.add('hidden');
+          setPreset(parseInt(b.dataset.sec, 10));
+        });
+      });
+      document.getElementById('custom-timer-btn').addEventListener('click', () => {
+        document.getElementById('custom-timer-row').classList.toggle('hidden');
+      });
+      document.getElementById('apply-custom-timer-btn').addEventListener('click', () => {
+        const val = Math.max(10, Math.min(1800, parseInt(document.getElementById('custom-timer-input').value, 10) || 90));
+        document.querySelectorAll('.preset-btn').forEach(b => {
+          b.className = 'preset-btn py-2 px-2 rounded-xl border border-clay bg-linen text-espresso text-xs font-semibold hover:border-espresso transition';
+        });
+        stopTimer();
+        timerDuration = val;
+        timerRemaining = val;
+        updateTimerUI();
+        showToast(`Timer set to ${fmtMMSS(val)}`);
+      });
+
+      document.getElementById('timer-toggle-btn').addEventListener('click', () => {
+        if (timerRunning) stopTimer(); else startTimer();
+      });
+      document.getElementById('timer-plus-btn').addEventListener('click', () => {
+        timerRemaining += 15;
+        if (timerRemaining > timerDuration) timerDuration = timerRemaining;
+        updateTimerUI();
+      });
+      document.getElementById('timer-reset-btn').addEventListener('click', () => {
+        stopTimer();
+        timerRemaining = timerDuration;
+        updateTimerUI();
+      });
+      document.getElementById('timer-next-item-btn').addEventListener('click', () => {
+        sessionItems++;
+        timerRemaining = timerDuration;
+        playChime(600, 0.1);
+        startTimer();
+      });
+      document.getElementById('timer-sound-btn').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('timer-sound-label').textContent = soundEnabled ? 'Chime On' : 'Muted';
+      });
+      document.getElementById('session-reset-btn').addEventListener('click', () => {
+        sessionItems = 0;
+        sessionSeconds = 0;
+        updateTimerUI();
+        showToast('Session counters cleared');
+      });
+
+      // ==========================================================
+      // MODULE 4: SHOW PERFORMANCE TRACKER + SUPABASE CLOUD SYNC
+      // ==========================================================
+      const SUPABASE_URL = 'https://ygqaqxkpynkowewvstll.supabase.co';
+      const SUPABASE_ANON_KEY = 'sb_publishable_vTj8NOUBLPZoPAi5Z8HzNg_Qkcx-d_2';
+      const SHOWS_KEY = 'bogo_studio_shows_v1';
+      const SAMPLE_FLAG_KEY = 'bogo_studio_is_sample_v1';
+      const REPEATS_MAP_KEY = 'bogo_studio_repeats_map_v1';
+      const OFFLINE_PREF_KEY = 'bogo_studio_offline_pref_v1';
+
+      let supabaseClient = null;
+      try {
+        if (window.supabase && typeof window.supabase.createClient === 'function') {
+          supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        }
+      } catch (e) {
+        supabaseClient = null;
+      }
+
+      let currentSession = null;
+      let cloudSyncing = false;
+      let cloudError = null;
+      let cloudShowsCount = 0;
+      let authMode = 'signin';
+      let repeatsMap = storageGet(REPEATS_MAP_KEY, {});
+      if (!repeatsMap || typeof repeatsMap !== 'object') repeatsMap = {};
+
+      function saveRepeatsMap() {
+        storageSet(REPEATS_MAP_KEY, repeatsMap);
+      }
+
+      function getSampleShows() {
+        return [
+          { id: 's1', date: '2026-12-26', title: 'Saturday Coffee & Tees BOGO', slot: 'Sat 11:00 AM', offer: 'BOGO Free', viewers: 94, orders: 38, repeats: 17, revenue: 1084.00, top: 'M–XL • Tops & Loungewear', notes: 'Weekend coffee shoppers loved fast-drop tees.' },
+          { id: 's2', date: '2026-12-22', title: 'Tuesday Dresses & Knits Drop', slot: 'Tue 6:30 PM', offer: 'BOGO 50% Off', viewers: 71, orders: 26, repeats: 11, revenue: 912.50, top: 'S–L • Dresses & Knits', notes: 'Higher profit per order than BOGO Free.' },
+          { id: 's3', date: '2026-12-18', title: 'Friday Girls’ Night BOGO Haul', slot: 'Fri 8:00 PM', offer: 'BOGO Free', viewers: 118, orders: 49, repeats: 23, revenue: 1416.00, top: 'M–2X • Evening & Sweaters', notes: 'IG Reel teaser drove 22 early bookmarks.' },
+          { id: 's4', date: '2026-12-13', title: 'Sunday Cozy Buy 2 Get 1', slot: 'Sun 6:00 PM', offer: 'Buy 2 Get 1', viewers: 86, orders: 31, repeats: 14, revenue: 1190.00, top: 'L–3X • Denim & Basics', notes: 'Great for clearing heavier sweater inventory.' },
+          { id: 's5', date: '2026-12-10', title: 'Thursday Boutique Restock', slot: 'Thu 7:00 PM', offer: 'BOGO 50% Off', viewers: 82, orders: 29, repeats: 12, revenue: 1015.00, top: 'S–XL • Boutique Tops', notes: 'Pinned rule reminder boosted cart stacking.' },
+          { id: 's6', date: '2026-12-06', title: 'Sunday Mystery Size Boxes', slot: 'Sun 1:00 PM', offer: 'Mystery Bundle', viewers: 64, orders: 19, repeats: 7, revenue: 684.00, top: 'XS–L • Mystery Boxes', notes: 'Fun engagement; repeat buyers asked for S/M.' }
+        ];
+      }
+
+      let localShows = storageGet(SHOWS_KEY, null);
+      let isSample = storageGet(SAMPLE_FLAG_KEY, false);
+      if (!Array.isArray(localShows)) {
+        localShows = getSampleShows();
+        isSample = true;
+        storageSet(SHOWS_KEY, localShows);
+        storageSet(SAMPLE_FLAG_KEY, true);
+      }
+
+      let shows = localShows;
+
+      function isSignedIn() {
+        return !!(currentSession && currentSession.user);
+      }
+
+      function saveLocalShows(sampleFlag = false) {
+        isSample = sampleFlag;
+        storageSet(SHOWS_KEY, localShows);
+        storageSet(SAMPLE_FLAG_KEY, sampleFlag);
+        if (!isSignedIn()) shows = localShows;
+      }
+
+      // Map Supabase public.shows row <-> app object
+      function fromDbRow(row) {
+        const localRep = Number(repeatsMap[row.id] ?? 0);
+        return {
+          id: row.id,
+          date: row.show_date || '',
+          title: row.title || `${row.deal_type || 'BOGO'} Show`,
+          slot: row.time_slot || '',
+          offer: row.deal_type || 'BOGO Free',
+          viewers: Number(row.peak_viewers || 0),
+          orders: Number(row.orders || 0),
+          repeats: localRep,
+          revenue: Number(row.gross_revenue || 0),
+          top: row.top_sizes || '',
+          notes: row.notes || ''
+        };
+      }
+
+      function toDbPayload(entry, includeUserId = true) {
+        const payload = {
+          show_date: entry.date,
+          title: entry.title || `${entry.offer || 'BOGO'} Show`,
+          time_slot: entry.slot || null,
+          deal_type: entry.offer || null,
+          peak_viewers: Math.max(0, parseInt(entry.viewers, 10) || 0),
+          orders: Math.max(0, parseInt(entry.orders, 10) || 0),
+          gross_revenue: Number(Math.max(0, parseFloat(entry.revenue) || 0).toFixed(2)),
+          top_sizes: entry.top || null,
+          notes: entry.notes || null
+        };
+        if (includeUserId && isSignedIn()) {
+          payload.user_id = currentSession.user.id;
+        }
+        return payload;
+      }
+
+      function updateCloudUI() {
+        const dot = document.getElementById('cloud-status-dot');
+        const text = document.getElementById('cloud-status-text');
+        const label = document.getElementById('tracker-storage-label');
+        const iconWrap = document.getElementById('tracker-cloud-icon');
+        const headline = document.getElementById('tracker-cloud-headline');
+        const sub = document.getElementById('tracker-cloud-sub');
+        const acctBtn = document.getElementById('tracker-account-btn');
+        const syncBtn = document.getElementById('tracker-sync-now-btn');
+        const emptyCloudBanner = document.getElementById('cloud-empty-banner');
+        const uploadLocalBtn = document.getElementById('upload-local-cloud-btn');
+
+        if (isSignedIn()) {
+          const email = currentSession.user.email || 'Signed in';
+          if (cloudSyncing) {
+            dot.className = 'w-2 h-2 rounded-full bg-ochre animate-pulse shrink-0';
+            text.textContent = 'Syncing…';
+            headline.textContent = 'Syncing with Supabase…';
+          } else if (cloudError) {
+            dot.className = 'w-2 h-2 rounded-full bg-rosewood shrink-0';
+            text.textContent = 'Sync Error';
+            headline.textContent = 'Cloud sync error';
+          } else {
+            dot.className = 'w-2 h-2 rounded-full bg-sage shrink-0';
+            text.textContent = 'Cloud Synced';
+            headline.textContent = `Cloud Synced • ${email}`;
+          }
+          label.textContent = cloudSyncing ? 'Syncing with Supabase…' : 'Cloud Synced via Supabase';
+          iconWrap.className = 'w-7 h-7 rounded-full bg-sage-soft text-sage flex items-center justify-center shrink-0';
+          iconWrap.innerHTML = '<i data-lucide="cloud" class="w-3.5 h-3.5"></i>';
+          sub.textContent = cloudError ? cloudError : `${shows.length} show${shows.length === 1 ? '' : 's'} synced to your account.`;
+          acctBtn.textContent = 'Account';
+          syncBtn.classList.remove('hidden');
+
+          // Show one-time onboarding banner when signed in with 0 cloud rows
+          const showOnboarding = !cloudSyncing && !cloudError && shows.length === 0;
+          emptyCloudBanner.classList.toggle('hidden', !showOnboarding);
+          const hasNonEmptyLocal = Array.isArray(localShows) && localShows.length > 0 && !isSample;
+          uploadLocalBtn.classList.toggle('hidden', !hasNonEmptyLocal);
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-taupe/50 shrink-0';
+          text.textContent = 'Local Only';
+          label.textContent = 'Local Only • Sign In to Cloud Sync';
+          iconWrap.className = 'w-7 h-7 rounded-full bg-sand text-taupe flex items-center justify-center shrink-0';
+          iconWrap.innerHTML = '<i data-lucide="cloud-off" class="w-3.5 h-3.5"></i>';
+          headline.textContent = 'Offline / Local Only Mode';
+          sub.textContent = supabaseClient
+            ? 'Working in your browser right now. Sign in with Supabase to sync across devices.'
+            : 'Supabase client unavailable offline — using browser localStorage.';
+          acctBtn.textContent = 'Sign In / Sync';
+          syncBtn.classList.add('hidden');
+          emptyCloudBanner.classList.add('hidden');
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      async function fetchCloudShows() {
+        if (!supabaseClient || !isSignedIn()) return;
+        cloudSyncing = true;
+        cloudError = null;
+        updateCloudUI();
+        try {
+          const { data, error } = await supabaseClient
+            .from('shows')
+            .select('*')
+            .order('show_date', { ascending: false })
+            .order('created_at', { ascending: false });
+          if (error) throw error;
+          shows = (data || []).map(fromDbRow);
+          cloudShowsCount = shows.length;
+          isSample = false;
+        } catch (err) {
+          cloudError = err && err.message ? err.message : 'Unable to reach Supabase.';
+          showToast('Cloud load failed: ' + cloudError);
+        } finally {
+          cloudSyncing = false;
+          updateCloudUI();
+          renderTracker();
+        }
+      }
+
+      async function insertCloudBatch(entries, successLabel) {
+        if (!supabaseClient || !isSignedIn() || !entries.length) return;
+        cloudSyncing = true;
+        cloudError = null;
+        updateCloudUI();
+        try {
+          const payloads = entries.map(e => toDbPayload(e, true));
+          const { data, error } = await supabaseClient
+            .from('shows')
+            .insert(payloads)
+            .select('*');
+          if (error) throw error;
+          // Preserve local repeat counts by matching date+title order
+          if (Array.isArray(data)) {
+            data.forEach((row, i) => {
+              const rep = Number(entries[i]?.repeats || 0);
+              if (rep > 0) repeatsMap[row.id] = rep;
+            });
+            saveRepeatsMap();
+          }
+          showToast(successLabel);
+          await fetchCloudShows();
+        } catch (err) {
+          cloudError = err && err.message ? err.message : 'Upload failed';
+          showToast('Upload failed: ' + cloudError);
+          cloudSyncing = false;
+          updateCloudUI();
+        }
+      }
+
+      function renderTracker() {
+        const showSampleBanner = (!isSignedIn() && isSample && shows.length > 0);
+        document.getElementById('sample-data-banner').classList.toggle('hidden', !showSampleBanner);
+        document.getElementById('restore-sample-btn').classList.toggle('hidden', isSignedIn());
+
+        // Totals
+        const totalRev = shows.reduce((s, x) => s + Number(x.revenue || 0), 0);
+        const totalOrders = shows.reduce((s, x) => s + Number(x.orders || 0), 0);
+        const totalViewers = shows.reduce((s, x) => s + Number(x.viewers || 0), 0);
+        const totalRepeats = shows.reduce((s, x) => s + Number(x.repeats || 0), 0);
+
+        document.getElementById('tk-total-rev').textContent = `$${totalRev.toLocaleString(undefined, { maximumFractionDigits: 0 })}`;
+        document.getElementById('tk-avg-rev').textContent = shows.length ? `$${(totalRev / shows.length).toFixed(0)} avg / show` : '$0 avg / show';
+        document.getElementById('tk-total-orders').textContent = String(totalOrders);
+        document.getElementById('tk-aov').textContent = totalOrders ? `$${(totalRev / totalOrders).toFixed(2)} avg order` : '$0.00 avg order';
+        document.getElementById('tk-conv').textContent = totalViewers ? `${((totalOrders / totalViewers) * 100).toFixed(1)}%` : '0%';
+        document.getElementById('tk-avg-viewers').textContent = shows.length ? `${Math.round(totalViewers / shows.length)} avg peak viewers` : '0 avg peak viewers';
+        document.getElementById('tk-repeat-rate').textContent = totalOrders ? `${((totalRepeats / totalOrders) * 100).toFixed(1)}%` : '0%';
+        document.getElementById('tk-repeat-count').textContent = `${totalRepeats} repeat orders`;
+
+        // Insights
+        const insightsEl = document.getElementById('tracker-insights');
+        if (shows.length === 0) {
+          insightsEl.innerHTML = '';
+        } else {
+          const bySlot = {};
+          const byOffer = {};
+          const sizeCounts = {};
+          shows.forEach(s => {
+            const slotKey = s.slot || 'Unspecified';
+            bySlot[slotKey] = bySlot[slotKey] || { rev: 0, n: 0 };
+            bySlot[slotKey].rev += Number(s.revenue || 0);
+            bySlot[slotKey].n++;
+
+            const offerKey = s.offer || 'BOGO Free';
+            byOffer[offerKey] = byOffer[offerKey] || { rev: 0, orders: 0, n: 0 };
+            byOffer[offerKey].rev += Number(s.revenue || 0);
+            byOffer[offerKey].orders += Number(s.orders || 0);
+            byOffer[offerKey].n++;
+
+            const topStr = (s.top || '').trim();
+            if (topStr) sizeCounts[topStr] = (sizeCounts[topStr] || 0) + Number(s.revenue || 0);
+          });
+
+          const bestSlot = Object.entries(bySlot).sort((a, b) => (b[1].rev / b[1].n) - (a[1].rev / a[1].n))[0];
+          const bestOffer = Object.entries(byOffer).sort((a, b) => (b[1].rev / b[1].n) - (a[1].rev / a[1].n))[0];
+          const bestCat = Object.entries(sizeCounts).sort((a, b) => b[1] - a[1])[0];
+
+          insightsEl.innerHTML = `
+            <div class="card-soft p-4">
+              <p class="text-[11px] uppercase tracking-wider font-bold text-terracotta">Top Time Slot</p>
+              <p class="font-semibold text-espresso mt-1">${esc(bestSlot[0])}</p>
+              <p class="text-xs text-taupe mt-0.5">$${Math.round(bestSlot[1].rev / bestSlot[1].n).toLocaleString()} avg revenue</p>
+            </div>
+            <div class="card-soft p-4">
+              <p class="text-[11px] uppercase tracking-wider font-bold text-sage">Best BOGO Offer</p>
+              <p class="font-semibold text-espresso mt-1">${esc(bestOffer[0])}</p>
+              <p class="text-xs text-taupe mt-0.5">$${Math.round(bestOffer[1].rev / bestOffer[1].n).toLocaleString()} avg / show • ${(bestOffer[1].orders / bestOffer[1].n).toFixed(0)} orders</p>
+            </div>
+            <div class="card-soft p-4">
+              <p class="text-[11px] uppercase tracking-wider font-bold text-ochre">Strongest Size / Rack</p>
+              <p class="font-semibold text-espresso mt-1 truncate">${esc(bestCat ? bestCat[0] : 'Log categories')}</p>
+              <p class="text-xs text-taupe mt-0.5">${bestCat ? `$${Math.round(bestCat[1]).toLocaleString()} total logged` : 'Add top sizes when logging'}</p>
+            </div>
+          `;
+        }
+
+        // Filter & Sort table
+        const filterOffer = document.getElementById('tracker-filter-offer').value;
+        const sortBy = document.getElementById('tracker-sort').value;
+        let filtered = shows.filter(s => filterOffer === 'all' || s.offer === filterOffer);
+        filtered = [...filtered].sort((a, b) => {
+          if (sortBy === 'rev-desc') return b.revenue - a.revenue;
+          if (sortBy === 'orders-desc') return b.orders - a.orders;
+          if (sortBy === 'repeat-desc') {
+            const ra = a.orders ? a.repeats / a.orders : 0;
+            const rb = b.orders ? b.repeats / b.orders : 0;
+            return rb - ra;
+          }
+          return (b.date || '').localeCompare(a.date || '');
+        });
+
+        const tbody = document.getElementById('tracker-table-body');
+        document.getElementById('tracker-empty').classList.toggle('hidden', filtered.length > 0);
+        tbody.innerHTML = filtered.map(s => {
+          const repPct = s.orders ? Math.round((s.repeats / s.orders) * 100) : 0;
+          return `
+            <tr class="hover:bg-linen/70 transition">
+              <td class="py-3 pr-3 whitespace-nowrap">
+                <div class="font-semibold text-espresso">${esc(s.date)} <span class="font-normal text-xs text-taupe">${s.slot ? '• ' + esc(s.slot) : ''}</span></div>
+                <div class="text-xs text-taupe max-w-[200px] truncate" title="${esc(s.title || '')}">${esc(s.title || '')}</div>
+              </td>
+              <td class="py-3 px-2 whitespace-nowrap">
+                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-sand text-espresso">${esc(s.offer)}</span>
+              </td>
+              <td class="py-3 px-2 text-right tabular-nums text-espresso">${Number(s.viewers)}</td>
+              <td class="py-3 px-2 text-right tabular-nums font-medium text-espresso">${Number(s.orders)}</td>
+              <td class="py-3 px-2 text-right tabular-nums text-sage font-medium">${Number(s.repeats)} <span class="text-xs text-taupe">(${repPct}%)</span></td>
+              <td class="py-3 px-2 text-right tabular-nums font-bold text-espresso">$${Number(s.revenue).toFixed(2)}</td>
+              <td class="py-3 px-2 text-xs text-taupe max-w-[180px] truncate" title="${esc(s.notes || s.top || '')}">${esc(s.top || '—')}</td>
+              <td class="py-3 pl-2 text-right whitespace-nowrap">
+                <button type="button" data-edit="${esc(s.id)}" class="edit-show-btn px-2 py-1 rounded-lg hover:bg-sand text-xs font-semibold text-espresso">Edit</button>
+                <button type="button" data-del="${esc(s.id)}" class="del-show-btn px-2 py-1 rounded-lg hover:bg-rosewood-soft text-xs font-semibold text-rosewood">Del</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        tbody.querySelectorAll('.edit-show-btn').forEach(btn => {
+          btn.addEventListener('click', () => openShowModal(btn.dataset.edit));
+        });
+        tbody.querySelectorAll('.del-show-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const target = shows.find(x => x.id === btn.dataset.del);
+            openConfirm('Delete Show?', `Remove the ${target ? target.date : ''} (${target ? target.title || target.slot : ''}) show log?`, 'Delete', async () => {
+              if (isSignedIn() && supabaseClient) {
+                cloudSyncing = true;
+                updateCloudUI();
+                try {
+                  const { error } = await supabaseClient.from('shows').delete().eq('id', btn.dataset.del);
+                  if (error) throw error;
+                  delete repeatsMap[btn.dataset.del];
+                  saveRepeatsMap();
+                  showToast('Deleted from cloud');
+                  await fetchCloudShows();
+                } catch (err) {
+                  cloudError = err.message || 'Delete failed';
+                  showToast('Delete failed: ' + cloudError);
+                  cloudSyncing = false;
+                  updateCloudUI();
+                }
+              } else {
+                localShows = localShows.filter(x => x.id !== btn.dataset.del);
+                saveLocalShows(isSample);
+                renderTracker();
+                showToast('Show removed');
+              }
+            });
+          });
+        });
+
+        // Charts
+        const chron = [...shows].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+        const revData = {
+          labels: chron.map(s => (s.date || '').slice(5)),
+          datasets: [{
+            label: 'Gross Revenue ($)',
+            data: chron.map(s => Number(s.revenue || 0)),
+            backgroundColor: '#B5634B',
+            borderRadius: 6
+          }]
+        };
+        const revCtx = document.getElementById('tracker-rev-chart').getContext('2d');
+        if (trackerRevChart) {
+          trackerRevChart.data = revData;
+          trackerRevChart.update();
+        } else {
+          trackerRevChart = new Chart(revCtx, {
+            type: 'bar',
+            data: revData,
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: c => `Gross Rev: $${c.parsed.y.toFixed(2)}` } }
+              },
+              scales: {
+                x: { grid: { display: false }, ticks: { color: '#6B5E54' } },
+                y: { grid: { color: '#EFE7DC' }, ticks: { color: '#6B5E54', callback: v => `$${v}` } }
+              }
+            }
+          });
+        }
+
+        const offerAgg = {};
+        shows.forEach(s => {
+          const key = s.offer || 'BOGO Free';
+          offerAgg[key] = offerAgg[key] || { sum: 0, n: 0 };
+          offerAgg[key].sum += Number(s.revenue || 0);
+          offerAgg[key].n++;
+        });
+        const offerLabels = Object.keys(offerAgg);
+        const offerData = {
+          labels: offerLabels,
+          datasets: [{
+            label: 'Avg Rev / Show ($)',
+            data: offerLabels.map(k => Math.round(offerAgg[k].sum / offerAgg[k].n)),
+            backgroundColor: ['#3D6B59', '#B5634B', '#A8611B', '#7B6D62'],
+            borderRadius: 6
+          }]
+        };
+        const offerCtx = document.getElementById('tracker-offer-chart').getContext('2d');
+        if (trackerOfferChart) {
+          trackerOfferChart.data = offerData;
+          trackerOfferChart.update();
+        } else {
+          trackerOfferChart = new Chart(offerCtx, {
+            type: 'bar',
+            data: offerData,
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: {
+                legend: { display: false },
+                tooltip: { callbacks: { label: c => `Avg Rev: $${c.parsed.x.toLocaleString()}` } }
+              },
+              scales: {
+                x: { grid: { color: '#EFE7DC' }, ticks: { color: '#6B5E54', callback: v => `$${v}` } },
+                y: { grid: { display: false }, ticks: { color: '#241D18', font: { weight: '600' } } }
+              }
+            }
+          });
+        }
+      }
+
+      // Show Modal
+      function openShowModal(id = null) {
+        const modal = document.getElementById('show-modal');
+        document.getElementById('show-form').reset();
+        if (id) {
+          const s = shows.find(x => x.id === id);
+          if (!s) return;
+          document.getElementById('show-modal-title').textContent = 'Edit Show';
+          document.getElementById('sf-id').value = s.id;
+          document.getElementById('sf-title').value = s.title || '';
+          document.getElementById('sf-date').value = s.date;
+          document.getElementById('sf-slot').value = s.slot;
+          document.getElementById('sf-offer').value = s.offer;
+          document.getElementById('sf-viewers').value = s.viewers;
+          document.getElementById('sf-orders').value = s.orders;
+          document.getElementById('sf-repeats').value = s.repeats || 0;
+          document.getElementById('sf-rev').value = s.revenue;
+          document.getElementById('sf-top').value = s.top || '';
+          document.getElementById('sf-notes').value = s.notes || '';
+        } else {
+          document.getElementById('show-modal-title').textContent = 'Log a Show';
+          document.getElementById('sf-id').value = '';
+          const today = new Date().toISOString().slice(0, 10);
+          document.getElementById('sf-date').value = today;
+          document.getElementById('sf-slot').value = 'Thu 7:00 PM';
+          document.getElementById('sf-title').value = 'BOGO Free Boutique Live';
+          document.getElementById('sf-repeats').value = '0';
+        }
+        modal.classList.remove('hidden');
+      }
+      function closeShowModal() {
+        document.getElementById('show-modal').classList.add('hidden');
+      }
+      document.getElementById('add-show-btn').addEventListener('click', () => openShowModal());
+      document.getElementById('close-show-modal').addEventListener('click', closeShowModal);
+      document.getElementById('cancel-show-modal').addEventListener('click', closeShowModal);
+
+      document.getElementById('show-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        const id = document.getElementById('sf-id').value;
+        const ordersVal = Math.max(0, parseInt(document.getElementById('sf-orders').value, 10) || 0);
+        const repeatsVal = Math.min(ordersVal, Math.max(0, parseInt(document.getElementById('sf-repeats').value, 10) || 0));
+        const offerVal = document.getElementById('sf-offer').value;
+        const entry = {
+          id: id || `show_${Date.now()}`,
+          title: document.getElementById('sf-title').value.trim() || `${offerVal} Boutique Live`,
+          date: document.getElementById('sf-date').value,
+          slot: document.getElementById('sf-slot').value.trim(),
+          offer: offerVal,
+          viewers: Math.max(0, parseInt(document.getElementById('sf-viewers').value, 10) || 0),
+          orders: ordersVal,
+          repeats: repeatsVal,
+          revenue: Math.max(0, parseFloat(document.getElementById('sf-rev').value) || 0),
+          top: document.getElementById('sf-top').value.trim(),
+          notes: document.getElementById('sf-notes').value.trim()
+        };
+
+        if (isSignedIn() && supabaseClient) {
+          cloudSyncing = true;
+          cloudError = null;
+          updateCloudUI();
+          try {
+            if (id) {
+              const { error } = await supabaseClient
+                .from('shows')
+                .update(toDbPayload(entry, false))
+                .eq('id', id);
+              if (error) throw error;
+              repeatsMap[id] = repeatsVal;
+              saveRepeatsMap();
+              showToast('Cloud show updated!');
+            } else {
+              const { data, error } = await supabaseClient
+                .from('shows')
+                .insert([toDbPayload(entry, true)])
+                .select('id')
+                .single();
+              if (error) throw error;
+              if (data && data.id) {
+                repeatsMap[data.id] = repeatsVal;
+                saveRepeatsMap();
+              }
+              showToast('Saved to cloud!');
+            }
+            closeShowModal();
+            await fetchCloudShows();
+          } catch (err) {
+            cloudError = err && err.message ? err.message : 'Save failed';
+            showToast('Cloud save failed: ' + cloudError);
+            cloudSyncing = false;
+            updateCloudUI();
+          }
+        } else {
+          if (id) {
+            localShows = localShows.map(x => x.id === id ? entry : x);
+            showToast('Show updated locally');
+          } else {
+            localShows.unshift(entry);
+            showToast('Show logged locally!');
+          }
+          saveLocalShows(false);
+          closeShowModal();
+          renderTracker();
+        }
+      });
+
+      document.getElementById('tracker-filter-offer').addEventListener('change', renderTracker);
+      document.getElementById('tracker-sort').addEventListener('change', renderTracker);
+
+      function clearAllShowsAction() {
+        const msg = isSignedIn()
+          ? 'This will delete every show from your Supabase cloud table for this account.'
+          : 'This will remove every show from your local tracker. You can reload sample data anytime.';
+        openConfirm('Clear All Shows?', msg, 'Clear All', async () => {
+          if (isSignedIn() && supabaseClient) {
+            cloudSyncing = true;
+            updateCloudUI();
+            try {
+              const { error } = await supabaseClient
+                .from('shows')
+                .delete()
+                .eq('user_id', currentSession.user.id);
+              if (error) throw error;
+              repeatsMap = {};
+              saveRepeatsMap();
+              showToast('Cloud shows cleared');
+              await fetchCloudShows();
+            } catch (err) {
+              cloudError = err.message || 'Clear failed';
+              showToast('Clear failed: ' + cloudError);
+              cloudSyncing = false;
+              updateCloudUI();
+            }
+          } else {
+            localShows = [];
+            saveLocalShows(false);
+            renderTracker();
+            showToast('Tracker cleared');
+          }
+        });
+      }
+      document.getElementById('clear-all-btn').addEventListener('click', clearAllShowsAction);
+      document.getElementById('clear-data-banner-btn').addEventListener('click', clearAllShowsAction);
+
+      async function restoreSampleShows() {
+        const samples = getSampleShows();
+        if (isSignedIn() && supabaseClient) {
+          await insertCloudBatch(samples, 'Sample shows imported to cloud!');
+        } else {
+          localShows = samples;
+          saveLocalShows(true);
+          renderTracker();
+          showToast('Sample shows restored');
+        }
+      }
+      document.getElementById('restore-sample-btn').addEventListener('click', () => {
+        openConfirm('Reset to Sample Data?', 'Replace your local tracker list with the 6 editable sample boutique shows.', 'Reset Sample', restoreSampleShows);
+      });
+      document.getElementById('empty-restore-btn').addEventListener('click', restoreSampleShows);
+      document.getElementById('import-sample-cloud-btn').addEventListener('click', () => {
+        insertCloudBatch(getSampleShows(), 'Sample shows imported to cloud!');
+      });
+      document.getElementById('upload-local-cloud-btn').addEventListener('click', () => {
+        if (!Array.isArray(localShows) || !localShows.length) return;
+        insertCloudBatch(localShows, `Uploaded ${localShows.length} local show${localShows.length === 1 ? '' : 's'} to cloud!`);
+      });
+
+      // Export CSV
+      document.getElementById('export-csv-btn').addEventListener('click', () => {
+        if (shows.length === 0) {
+          showToast('No shows to export');
+          return;
+        }
+        const headers = ['Date', 'Title', 'Time Slot', 'Deal Type', 'Peak Viewers', 'Orders', 'Repeat Buyers', 'Gross Revenue', 'Top Sizes/Categories', 'Notes'];
+        const csvRows = [headers.join(',')];
+        shows.forEach(s => {
+          csvRows.push([
+            s.date, s.title || '', s.slot || '', s.offer || '', s.viewers, s.orders, s.repeats || 0, Number(s.revenue).toFixed(2), s.top || '', s.notes || ''
+          ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+        });
+        const blob = new Blob([csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'bogo-studio-shows.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('CSV exported!');
+      });
+
+      // ---------- Supabase Auth Modal ----------
+      function setAuthFeedback(msg, isError = true) {
+        const el = document.getElementById('auth-feedback');
+        if (!msg) {
+          el.classList.add('hidden');
+          return;
+        }
+        el.textContent = msg;
+        el.className = isError
+          ? 'text-xs rounded-xl px-3 py-2 border bg-rosewood-soft border-[#E6C5C5] text-rosewood'
+          : 'text-xs rounded-xl px-3 py-2 border bg-sage-soft border-[#C8DED4] text-sage';
+      }
+
+      function setAuthMode(mode) {
+        authMode = mode;
+        const inBtn = document.getElementById('auth-mode-signin');
+        const upBtn = document.getElementById('auth-mode-signup');
+        const submit = document.getElementById('auth-submit-btn');
+        const title = document.getElementById('auth-modal-title');
+        if (mode === 'signin') {
+          inBtn.className = 'py-1.5 rounded-full text-xs font-semibold bg-espresso text-linen transition';
+          upBtn.className = 'py-1.5 rounded-full text-xs font-semibold text-taupe transition';
+          submit.textContent = 'Sign In';
+          title.textContent = 'Sign In to BOGO Studio';
+        } else {
+          upBtn.className = 'py-1.5 rounded-full text-xs font-semibold bg-espresso text-linen transition';
+          inBtn.className = 'py-1.5 rounded-full text-xs font-semibold text-taupe transition';
+          submit.textContent = 'Create Account';
+          title.textContent = 'Create Your Boutique Account';
+        }
+        setAuthFeedback('');
+      }
+
+      function openAuthModal() {
+        const modal = document.getElementById('auth-modal');
+        setAuthFeedback('');
+        if (isSignedIn()) {
+          document.getElementById('auth-form-view').classList.add('hidden');
+          document.getElementById('auth-account-view').classList.remove('hidden');
+          document.getElementById('auth-modal-title').textContent = 'Your Account';
+          document.getElementById('auth-user-email').textContent = currentSession.user.email || 'Signed in';
+        } else {
+          document.getElementById('auth-form-view').classList.remove('hidden');
+          document.getElementById('auth-account-view').classList.add('hidden');
+          setAuthMode(authMode);
+        }
+        modal.classList.remove('hidden');
+        if (window.lucide) lucide.createIcons();
+      }
+      function closeAuthModal() {
+        document.getElementById('auth-modal').classList.add('hidden');
+      }
+
+      document.getElementById('cloud-auth-btn').addEventListener('click', openAuthModal);
+      document.getElementById('tracker-account-btn').addEventListener('click', openAuthModal);
+      document.getElementById('close-auth-modal').addEventListener('click', closeAuthModal);
+      document.getElementById('auth-mode-signin').addEventListener('click', () => setAuthMode('signin'));
+      document.getElementById('auth-mode-signup').addEventListener('click', () => setAuthMode('signup'));
+      document.getElementById('auth-offline-btn').addEventListener('click', () => {
+        storageSet(OFFLINE_PREF_KEY, true);
+        closeAuthModal();
+        showToast('Using Offline (Local Only) mode');
+      });
+      document.getElementById('tracker-sync-now-btn').addEventListener('click', fetchCloudShows);
+      document.getElementById('auth-resync-btn').addEventListener('click', () => {
+        closeAuthModal();
+        fetchCloudShows();
+      });
+      document.getElementById('auth-signout-btn').addEventListener('click', async () => {
+        if (supabaseClient) {
+          try { await supabaseClient.auth.signOut(); } catch (e) {}
+        }
+        currentSession = null;
+        cloudError = null;
+        shows = localShows;
+        closeAuthModal();
+        updateCloudUI();
+        renderTracker();
+        showToast('Signed out — switched to local mode');
+      });
+
+      document.getElementById('auth-form').addEventListener('submit', async e => {
+        e.preventDefault();
+        if (!supabaseClient) {
+          setAuthFeedback('Supabase client could not load. Check your internet connection or use Offline mode.');
+          return;
+        }
+        const email = document.getElementById('auth-email').value.trim();
+        const password = document.getElementById('auth-password').value;
+        const submitBtn = document.getElementById('auth-submit-btn');
+        submitBtn.disabled = true;
+        submitBtn.textContent = authMode === 'signin' ? 'Signing in…' : 'Creating account…';
+        setAuthFeedback('');
+
+        try {
+          if (authMode === 'signin') {
+            const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+            if (error) throw error;
+            currentSession = data.session;
+            storageSet(OFFLINE_PREF_KEY, false);
+            closeAuthModal();
+            showToast('Signed in! Syncing cloud shows…');
+            await fetchCloudShows();
+          } else {
+            const { data, error } = await supabaseClient.auth.signUp({ email, password });
+            if (error) throw error;
+            if (data.session) {
+              currentSession = data.session;
+              storageSet(OFFLINE_PREF_KEY, false);
+              closeAuthModal();
+              showToast('Account created & cloud sync enabled!');
+              await fetchCloudShows();
+            } else {
+              setAuthFeedback('Account created! Check your email to confirm, then sign in.', false);
+            }
+          }
+        } catch (err) {
+          setAuthFeedback(err && err.message ? err.message : 'Authentication failed.');
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = authMode === 'signin' ? 'Sign In' : 'Create Account';
+        }
+      });
+
+      async function initSupabaseAuth() {
+        if (!supabaseClient) {
+          updateCloudUI();
+          return;
+        }
+        try {
+          const { data } = await supabaseClient.auth.getSession();
+          currentSession = data?.session || null;
+          if (isSignedIn()) {
+            await fetchCloudShows();
+          } else {
+            updateCloudUI();
+          }
+          supabaseClient.auth.onAuthStateChange((_event, session) => {
+            const wasSignedIn = isSignedIn();
+            currentSession = session || null;
+            if (isSignedIn() && !wasSignedIn) {
+              fetchCloudShows();
+            } else if (!isSignedIn() && wasSignedIn) {
+              shows = localShows;
+              updateCloudUI();
+              renderTracker();
+            }
+          });
+        } catch (e) {
+          updateCloudUI();
+        }
+      }
+
+      // ---------- Initialize Everything ----------
+      buildPromoCopy();
+      updateCalc();
+      renderChecklist();
+      renderGiveawayCadence();
+      renderLiveScripts();
+      updateTimerUI();
+      renderTracker();
+      updateCloudUI();
+      initSupabaseAuth();
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
